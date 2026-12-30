@@ -1,6 +1,14 @@
-# BriefReady 3.0
+# BriefReady 3.1
 
 A local workspace for freelancers to review one client request before quoting. Open [the live app](https://briefready-wcu5.onrender.com/) or build index.html using Node 24 and open it in current Chrome. The large file embeds the UI, PDF and Word readers, OCR language data and the inference runtime. No account or server is needed. See Release-2.3.md for optional local profiles and storage details. Select **Main workspace** to open the UrbanThread demo, or **New request** to start with an empty editor. The BriefReady logo returns to the introduction.
+
+## What's new in 3.1
+
+Open Assistant and use Project chat. Ask about the budget, deadline, scope or owner in English, Hindi, Tamil or Telugu. Follow-up questions can refer to a previous topic. Each turn shows exact source excerpts and character positions when available. Clear chat or refresh to forget the thread. The optional SmolLM2 model can draft a response from those excerpts and recent context. Its output is unverified, and its non-English fluency is limited. No paid model credentials are used.
+
+In Recovery, enter a passphrase and select Save on this device. The browser stores an encrypted project copy, including the active review credentials and replies that have already been retrieved. To reopen it, use the same browser and passphrase. Delete copies individually. Signing out does not delete archived copies. Ordinary portable backups omit active review links. A client can download an encrypted reply after attempting to submit and return it privately. Import it in Share while the matching review key is available.
+
+The language checks cover regional numerals, named months, rupee amounts, selected deliverables and exclusions. Run node benchmark31.mjs for 24 phrase/category probes and node quality31.mjs for targeted decision tests. These are development tests, not independent accuracy claims. Run node release31.cjs to test restoration across tabs and chat. Append --live --models to test the published URL and optional model download. The relay can use a private database when configured. Check its health endpoint for the active storage mode.
 
 ## Guided tour
 

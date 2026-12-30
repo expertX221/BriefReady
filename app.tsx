@@ -328,7 +328,7 @@ function App() {
     N("");
     T("Auto");
   }
-  async function restore(file: File) {
+  async function restore(file: File, trusted=false) {
     try {
       if (file.size > 3000000) throw Error();
       const v = JSON.parse(await file.text());
@@ -402,7 +402,7 @@ function App() {
       update({
         ...prefs(),
         ...v,
-        session: undefined,
+        session: trusted && v.session && /^[a-f0-9]{48}$/.test(v.session.id) && /^[a-f0-9]{48}$/.test(v.session.owner) && str(v.session.secret) && Array.isArray(v.session.lines) && v.session.lines.every(str) ? v.session : undefined,
         baseline: v.baseline || "",
         proposal: v.proposal || "",
         changeLog: v.changeLog || [],
@@ -2290,7 +2290,7 @@ function App() {
       )}
       {tour && <Tour page={page} show={Page} end={() => TourOpen(false)} />}
       {bot && (
-        <Assistant
+        <Assistant key={p.id} project={p.id}
           s={p.s}
           a={a}
           answers={p.answers}

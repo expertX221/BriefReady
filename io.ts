@@ -244,3 +244,4 @@ export const compare = (text: string, progress: (s: string) => void) =>
   })();
 export const localChoice = (text: string, progress: (s: string) => void) =>
   run<string>("choice", text, progress);
+export const chat=(text:string,progress:(s:string)=>void)=>run<string>("chat",text,progress)

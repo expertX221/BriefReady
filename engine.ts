@@ -1,3 +1,4 @@
+import {regional,digits} from './language.ts'
 import { expense, supportTerm } from "./roles.ts";
 import { refine, prompts } from "./intent.ts";
 export const questions: Record<string, string> = {
@@ -613,12 +614,13 @@ export function analyze(s: string, type = detect(s), today = localDay()) {
     if (!a.some((x) => x.start === i || (x.start <= i && x.end > i)))
       add("Budget", q, i, "Unclear", "AMT", "Currency needs confirmation");
   }
+  regional(s,a);
   const contextual = refine(s, a);
   a.length = 0;
   for (const x of contextual) a.push(x);
   for (let x of a) {
     if (x.k === "Budget") {
-      x.amount = amount(x.q);
+      x.amount = amount(digits(x.q));
       x.currency = currency(x.q);
     }
     if (
@@ -630,10 +632,10 @@ export function analyze(s: string, type = detect(s), today = localDay()) {
         "Proposal",
         "Milestone",
       ].includes(x.k) &&
-      /\d{4}/.test(x.q) &&
+      /\d{4}/.test(digits(x.q)) &&
       !x.q.includes("/")
     ) {
-      let d = dayOf(x.q);
+      let d = dayOf(x.day||x.q);
       if (!d || d < today)
         conflict(
           x,
@@ -823,7 +825,7 @@ function amount(q: string) {
   );
 }
 function currency(q: string) {
-  return /₹|INR|rupees/i.test(q)
+  return /₹|INR|rupees|रुपये|रुपए|ரூபாய்|రూపాయలు|రూ/i.test(q)
     ? "INR"
     : /£|GBP/i.test(q)
       ? "GBP"

@@ -1,3 +1,4 @@
+import { Archive } from "./archive";
 import React, { useState as state, useEffect } from "react";
 import { api, seal, unseal, random } from "./secure";
 import { save } from "./io";
@@ -16,6 +17,7 @@ const clean = (s: string) =>
     .replace(/https?:\/\/\S+/g, "[link]")
     .replace(/\+?\d[\d ()-]{8,}\d/g, "[phone]");
 export function Portal() {
+  const [receipt, receiptSet] = state("");
   const [id, key] = location.hash.slice(8).split(".");
   if (!/^[a-f0-9]{48}$/.test(id) || !key) return <p>Invalid review link.</p>;
   const [lines, L] = state<string[]>([]),
@@ -59,11 +61,15 @@ export function Portal() {
               };
               try {
                 S(true);
-                await api(id, { box: await seal(reply, key) });
+                const box = await seal(reply, key);
+                receiptSet(box);
+                await api(id, { box });
                 M("Response sent. Save a copy for your records.");
               } catch {
                 S(false);
-                M("Could not send. Save your response as a PDF.");
+                M(
+                  "Could not send. Download the encrypted reply and return it to the project owner.",
+                );
               }
             }}
           >
@@ -96,6 +102,14 @@ export function Portal() {
               Your name records your response. Anyone with the link can respond.
             </p>
             <button disabled={sent}>Send response</button>{" "}
+            {receipt && (
+              <button
+                type="button"
+                onClick={() => save(receipt, "Review-reply.brreply")}
+              >
+                Download encrypted reply
+              </button>
+            )}
             <button type="button" onClick={() => window.print()}>
               Print / PDF
             </button>
@@ -316,6 +330,7 @@ export function Desk({
               }}
             />
           </label>
+          <Archive p={p} password={password} restore={restore} close={close} />
         </>
       )}
       {tab === "Share" && (
@@ -474,6 +489,47 @@ export function Desk({
               >
                 Revoke
               </button>
+              <label>
+                Import encrypted reply
+                <input
+                  type="file"
+                  accept=".brreply"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    run(async () => {
+                      if (file.size > 500000) throw Error("Reply too large");
+                      const v: Reply = await unseal(
+                        await file.text(),
+                        link.secret,
+                      );
+                      if (
+                        typeof v.name !== "string" ||
+                        !Array.isArray(v.rows) ||
+                        v.rows.length !== link.lines.length ||
+                        !v.rows.every(
+                          (x) =>
+                            typeof x.decision === "string" &&
+                            typeof x.comment === "string",
+                        )
+                      )
+                        throw Error("Invalid reply");
+                      const responses = [
+                        {
+                          name: v.name,
+                          rows: v.rows,
+                          at: Date.now(),
+                          lines: link.lines,
+                          imported: true,
+                        },
+                        ...rows,
+                      ];
+                      R(responses);
+                      update({ responses });
+                    });
+                  }}
+                />
+              </label>
             </>
           )}
           {rows.length > 0 && (
@@ -488,6 +544,7 @@ export function Desk({
           {rows.map((r, i) => (
             <section key={i}>
               <h3>
+                {r.imported ? "Imported reply · " : ""}
                 {r.name} · {new Date(r.at).toLocaleString()}
               </h3>
               {r.rows.map((a: any, j: number) => (

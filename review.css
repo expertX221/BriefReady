@@ -237,3 +237,9 @@
     z-index: 3;
   }
 }
+.converse {margin:16px 0;padding:14px;background:var(--light);border-radius:14px;color:var(--text)}
+.converse summary,.converse p{overflow-wrap:anywhere;white-space:pre-wrap}
+.converse textarea{min-height:70px;min-width:0;font:inherit}
+.converse details{margin-top:12px;padding:10px;border-top:1px solid var(--line)}
+.converse button[aria-pressed=true]{background:#086654;color:white}
+.converse blockquote{margin:8px 0;border-left:3px solid var(--accent);padding-left:12px}

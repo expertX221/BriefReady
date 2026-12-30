@@ -80,7 +80,7 @@ fs.writeFileSync(
   "index.html",
   '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' +
     policy +
-    '"><title>BriefReady 3.0 • Project workspace</title><style>' +
+    '"><title>BriefReady 3.1 • Project workspace</title><style>' +
     css +
     '</style><body><div id="root"></div><script>' +
     code.replace(/<\/script/gi, "<\\/script") +

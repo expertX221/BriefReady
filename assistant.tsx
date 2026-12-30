@@ -5,7 +5,9 @@ import { X, Sparkles, Copy } from "lucide-react";
 import { questions, ranked, verify, compose } from "./engine";
 import type { Finding, Answers } from "./engine";
 import { save, localChoice } from "./io";
+import { Conversation } from "./conversation";
 export function Assistant({
+  project,
   s,
   a,
   answers,
@@ -17,6 +19,7 @@ export function Assistant({
   copy,
   checks,
 }: {
+  project: string;
   s: string;
   a: Finding[];
   answers: Answers;
@@ -302,6 +305,7 @@ export function Assistant({
           Ask
         </button>
       </form>
+      <Conversation project={project} s={s} a={a} answers={answers} />
       <label>
         Current finding
         <select

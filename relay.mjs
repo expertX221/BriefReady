@@ -1,5 +1,45 @@
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
+const database = process.env.REVIEW_DB_URL,
+  access = process.env.REVIEW_ACCESS,
+  apikey = process.env.REVIEW_PUBLISHABLE;
+if ((database || access || apikey) && !(database && access && apikey))
+  throw new Error("Incomplete review storage configuration");
+async function persistent(req, b, valid, send) {
+  const create = req.method === "POST" && req.url === "/reviews";
+  const operation = create
+    ? "create"
+    : { GET: "read", POST: "reply", DELETE: "revoke" }[req.method];
+  const rid = create ? token() : req.url.slice(1);
+  const owner_token = create
+    ? token()
+    : req.headers.authorization?.replace(/^Bearer /, "") || "";
+  if (!operation || !/^[a-f0-9]{48}$/.test(rid)) return send(400);
+  if ((create || operation === "reply") && !valid) return send(400);
+  if (create && ![1, 6, 24].includes(b.hours)) return send(400);
+  try {
+    const r = await fetch(database + "/rest/v1/rpc/br_review", {
+      method: "POST",
+      signal: AbortSignal.timeout(18000),
+      headers: { "content-type": "application/json", apikey },
+      body: JSON.stringify({
+        rid,
+        operation,
+        owner_token,
+        access_key: access,
+        payload: b.box || "",
+        hours: b.hours || 0,
+      }),
+    });
+    if (!r.ok) return send(503);
+    const { code, ...data } = await r.json();
+    if (create && code === 201)
+      return send(code, { ...data, id: rid, owner: owner_token });
+    return send(code, data);
+  } catch {
+    return send(503);
+  }
+}
 const sessions = new Map(),
   rates = new Map();
 const token = () => randomBytes(24).toString("hex");
@@ -24,7 +64,11 @@ createServer(async (req, res) => {
     });
     res.end(JSON.stringify(data));
   };
-  if (req.url === "/health") return send(200, { ok: true });
+  if (req.url === "/health")
+    return send(200, {
+      ok: true,
+      storage: database ? "postgres" : "temporary",
+    });
   if (req.headers.origin !== origin) return send(403);
   if (req.method === "OPTIONS") return send(204);
   sweep();
@@ -42,6 +86,7 @@ createServer(async (req, res) => {
     const b = raw ? JSON.parse(raw) : {};
     const valid =
       typeof b.box === "string" && /^[A-Za-z0-9+/=]{24,90000}$/.test(b.box);
+    if (database) return persistent(req, b, valid, send);
     if (req.url === "/reviews" && req.method === "POST") {
       if (!valid || ![1, 6, 24].includes(b.hours)) return send(400);
       if (sessions.size >= 100) return send(503);
