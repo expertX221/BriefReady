@@ -1,0 +1,34 @@
+name: BriefReady
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run evaluate
+      - run: npm run build
+      - run: npm run qa
+      - run: node flows.cjs
+      - run: node more.cjs
+      - run: node safety.cjs
+      - run: node audit.mjs
+      - run: node bot.cjs
+      - run: node context-browser.cjs
+      - run: node profiles.cjs
+      - run: node uncertainty.mjs
+      - run: node field-test.mjs
+      - run: node tour-test.cjs
+
+      - run: node depth-test.cjs
+      - run: node properties.mjs
+      - run: node cinema-test.cjs
+      - run: node portal-test.cjs
+      - run: node aero-browser.cjs
+      - run: node board-test.cjs
