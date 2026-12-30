@@ -1,0 +1,174 @@
+Subject: Urgent — AeroNest Airport Transfer Booking Platform
+
+Hi Sai,
+
+Hope you're doing well!
+
+We operate a premium airport transfer and corporate transportation service called AeroNest across Bengaluru, Hyderabad and Chennai. We currently manage bookings through WhatsApp, Excel and phone calls, which is becoming difficult as we're handling approximately 350 bookings every day.
+
+We're looking for someone to build a professional online booking platform that can eventually replace our existing manual process.
+
+We want something modern, minimal, premium and extremely easy to use. Think of the simplicity of Uber combined with the experience of a luxury hotel website. We don't want an exact copy, obviously.
+
+Here is what we have discussed internally.
+
+CUSTOMER BOOKING
+
+Customers should be able to enter their pickup location, destination, travel date, flight number and preferred vehicle category.
+
+They should receive an estimated fare before confirming their booking.
+
+We need sedan, SUV and luxury vehicle options.
+
+Customers must be able to book without creating an account. However, our operations manager insists that every customer must log in using their mobile number before confirming a ride.
+
+We're still discussing which approach is better.
+
+Customers should receive booking confirmations through email and WhatsApp.
+
+We don't need a mobile application at this stage. A responsive website is sufficient.
+
+Although, if it isn't too complicated, could you also include a basic Android application within the same quotation?
+
+PAYMENTS
+
+Razorpay integration is mandatory.
+
+We need UPI, credit cards and debit card payments.
+
+Initially, we agreed that customers would pay the entire amount online. Our finance department now wants customers to pay only a 20% advance and settle the remaining amount with the driver.
+
+Corporate customers should be allowed to pay monthly, subject to approval.
+
+We haven't decided who is responsible for payment gateway charges or customer refunds.
+
+DRIVER AND ADMIN DASHBOARD
+
+Our team needs an admin dashboard to manage bookings, assign drivers, update vehicle availability and download monthly reports.
+
+Drivers should receive booking details through WhatsApp.
+
+We don't require a separate driver application.
+
+It would be nice if drivers could update their live location and trip status through a mobile interface.
+
+Maybe we could also include automatic driver assignment based on location, traffic and vehicle availability, but this isn't essential for the first version.
+
+Our existing fleet management software has an API, according to our previous developer. We haven't received the documentation or access credentials yet.
+
+DATA MIGRATION
+
+We have approximately 28,000 historical customer records and seven years of booking history stored in several Excel files.
+
+Some records contain duplicate phone numbers, incomplete addresses and incorrect fare calculations.
+
+Please migrate all relevant information into the new platform.
+
+We assumed somebody would clean the data before migration, but nobody internally has taken responsibility for this yet.
+
+Our previous software vendor charged ₹65,000 for a similar migration three years ago.
+
+DESIGN AND CONTENT
+
+Our marketing team will provide the company logo, brand guidelines and existing vehicle photographs.
+
+We will probably have the remaining website content ready sometime next month.
+
+For now, you can use placeholders.
+
+Our director expects the website to be fully functional in English, Hindi, Tamil and Telugu.
+
+However, we only have English content available, and translation services haven't been discussed.
+
+Please include unlimited design revisions until the management team is completely satisfied.
+
+TIMELINE
+
+We would like to begin development on 8 January 2028.
+
+Our first internal design review is scheduled for 22 January 2028.
+
+We need a working demonstration for investors on 15 February 2028.
+
+The original plan was to launch publicly on 30 April 2028.
+
+Our CEO has now committed to launching by 25 March 2028.
+
+The operations department still believes that 30 April 2028 is the earliest realistic launch date.
+
+We also have a compliance review scheduled for 03/04/2028.
+
+Please send your detailed proposal and quotation by next Wednesday.
+
+BUDGET
+
+Our approved development budget is ₹3,50,000.
+
+During yesterday's meeting, our CEO mentioned that the maximum available budget is ₹2,80,000, including taxes.
+
+If the investors approve additional funding, we might be able to increase the budget to ₹5,00,000.
+
+Please don't depend on that additional funding for now.
+
+We have already paid ₹18,000 to a photographer and ₹12,500 for domain registration and hosting.
+
+These expenses are separate from the development budget.
+
+Our current WhatsApp service provider charges ₹0.85 per message.
+
+Google Maps API charges and other third-party subscription costs will be paid separately by our company.
+
+We expect your quotation to include development, testing, deployment, training and post-launch support.
+
+PERFORMANCE AND SECURITY
+
+The website should load within two seconds on a standard mobile internet connection.
+
+It must support at least 2,000 concurrent users during peak travel periods.
+
+We want the system to be completely secure and compliant with all applicable regulations.
+
+Our legal team hasn't provided any specific security or compliance requirements yet.
+
+Customer information should be stored securely.
+
+We haven't decided how long customer records should be retained or who should have access to financial reports.
+
+MAINTENANCE AND SUPPORT
+
+We expect twelve months of free maintenance after launch.
+
+Our procurement department mentioned that six months of support should be sufficient, but this hasn't been finalized.
+
+We would also like 24/7 technical assistance, preferably without an additional monthly fee.
+
+ACCEPTANCE AND APPROVAL
+
+We will consider the booking system ready when customers can successfully complete a booking, make a payment and receive a confirmation.
+
+Failed payments must not create confirmed bookings.
+
+A driver should never be assigned to two overlapping trips.
+
+The final design must be approved by our management team.
+
+Our CEO is currently travelling overseas, so we aren't sure who will provide final approval if he is unavailable.
+
+ONE LAST THING
+
+Could you also include a customer loyalty programme, referral rewards, promotional coupons, automated invoices, cancellation management and an AI chatbot?
+
+These shouldn't take too much additional effort, right?
+
+We might also expand into Mumbai and Delhi later this year, so please make sure everything can support that expansion without needing a redesign.
+
+We would prefer to keep everything within the existing budget and timeline.
+
+Please let us know what you can deliver, what additional information you require and whether the proposed timeline is realistic.
+
+Looking forward to working with you.
+
+Regards,
+Arjun Mehta
+Operations Director
+AeroNest Mobility Services
