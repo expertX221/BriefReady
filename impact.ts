@@ -111,3 +111,17 @@ export function impact(h: number, rate: number, day: number) {
     days: Math.sign(h) * Math.ceil(Math.abs(h) / day),
   };
 }
+export function workingDate(date: string, days: number) {
+  const d = new Date(date + "T00:00:00Z");
+  if (
+    !Number.isFinite(d.valueOf()) ||
+    !Number.isSafeInteger(days) ||
+    Math.abs(days) > 26000
+  )
+    return "Review dates manually";
+  for (let i = 0; i < Math.abs(days);) {
+    d.setUTCDate(d.getUTCDate() + Math.sign(days));
+    if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6) i++;
+  }
+  return d.toISOString().slice(0, 10);
+}

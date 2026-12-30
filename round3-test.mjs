@@ -40,3 +40,6 @@ for (const [s, k, q, status] of cases)
     s,
   );
 console.log("Round 3 checks passed including 8 synthetic targeted assertions");
+import { workingDate } from "./impact.ts";
+assert.equal(workingDate("2027-01-01", 1), "2027-01-04");
+assert.equal(workingDate("2027-01-04", -1), "2027-01-01");

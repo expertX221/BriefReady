@@ -11,6 +11,7 @@ const { chromium } = require("playwright-core"),
   });
   const b = await chromium.launch({ channel: "chrome" });
   try {
+    require("fs").mkdirSync("qa-results", { recursive: true });
     const c = await b.newContext({ reducedMotion: "reduce" });
     await c.route("https://briefready-wcu5.onrender.com/**", (r) =>
       r.fulfill({ path: "index.html", contentType: "text/html" }),
@@ -60,6 +61,10 @@ const { chromium } = require("playwright-core"),
     assert(!require("fs").readFileSync(file, "utf8").includes("12000"));
     await p.locator("dialog input[type=file]").setInputFiles(file);
     await p.locator("dialog").waitFor({ state: "hidden" });
+    await p.locator("nav button").nth(5).click();
+    await p.getByLabel("Hourly rate").fill("500");
+    await p.getByLabel("Hours per day").fill("8");
+    await p.locator(".task input:visible").first().fill("8");
     await click("Changes");
     await click("Approve baseline");
     await p
@@ -67,6 +72,16 @@ const { chromium } = require("playwright-core"),
       .fill("We need a website. Budget INR 14000. Add login.");
     await p
       .getByText(/Revised:/)
+      .first()
+      .waitFor();
+    await p.getByLabel("Net hours added or removed").fill("9");
+    assert.match(
+      await p.locator("dialog pre").first().innerText(),
+      /4500.*Working day change: 2/,
+    );
+    await click("Approve change");
+    await p
+      .getByText(/Approved.*Revised:/s)
       .first()
       .waitFor();
     await p.keyboard.press("Escape");

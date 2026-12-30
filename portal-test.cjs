@@ -37,6 +37,8 @@ const { chromium } = require("playwright-core"),
     await p.click(".view1 .primary");
     await p.locator("nav button").nth(2).click();
     await p.waitForSelector(".finding");
+    const all = p.getByRole("button", { name: /^View all [0-9]+$/ });
+    if (await all.count()) await all.click();
     const rows = await p.locator(".finding").allInnerTexts();
     for (const [part, k] of [
       ["₹12,000", "Context"],

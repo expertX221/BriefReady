@@ -31,7 +31,7 @@ const fs = require("fs"),
     await p.goto(
       require("url").pathToFileURL(require("path").resolve(file)).href,
     );
-    if (!before) await p.getByRole("button", { name: "Skip tutorial" }).click();
+    if (!before) await p.locator(".mast .entry").click();
     if (await p.isVisible(".burger")) await p.click(".burger");
     await p.click("aside .new");
     await p.fill('input[placeholder="Untitled project"]', "FieldShelf");

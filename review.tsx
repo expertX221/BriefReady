@@ -1,7 +1,7 @@
 import React, { useState as state, useEffect } from "react";
 import { api, seal, unseal, random } from "./secure";
 import { save } from "./io";
-import { context, difference, impact } from "./impact";
+import { context, difference, impact, workingDate } from "./impact";
 type Reply = { name: string; rows: { decision: string; comment: string }[] };
 type Link = {
   id: string;
@@ -129,6 +129,7 @@ export function Desk({
   const [base, B] = state<string>(p.baseline || ""),
     [proposal, F] = state(p.proposal || p.s),
     [hours, U] = state(""),
+    [due, setDue] = state(""),
     [logo, G] = state(""),
     [summary, Y] = state(""),
     [signed, D] = state(""),
@@ -196,6 +197,9 @@ export function Desk({
         result.cost +
         " • Working day change: " +
         result.days +
+        (due
+          ? "\nDelivery: " + due + " → " + workingDate(due, result.days)
+          : "") +
         "\nEstimated work: " +
         previous +
         " → " +
@@ -365,9 +369,22 @@ export function Desk({
             respond. Sessions end on expiry, revocation, sleep or restart. Save
             responses before leaving.
           </p>
+          {lines.length > 60 && (
+            <p role="alert">Reduce this review to 60 lines or fewer.</p>
+          )}
+          {new TextEncoder().encode(text).length > 55000 && (
+            <p role="alert">Shorten this review to 55 KB or less.</p>
+          )}
+          {location.protocol === "file:" && (
+            <p>
+              To create a review link, open the hosted BriefReady workspace. You
+              can still save an offline copy.
+            </p>
+          )}
           {!link ? (
             <button
               disabled={
+                location.protocol === "file:" ||
                 !lines.length ||
                 lines.length > 60 ||
                 new TextEncoder().encode(text).length > 55000
@@ -539,6 +556,20 @@ export function Desk({
                 {p.rate}/hour and {p.capacity} hours/day from Estimate. Negative
                 hours reduce scope. Days round away from zero.
               </p>
+              <label>
+                Original delivery date (optional)
+                <input
+                  type="date"
+                  value={due}
+                  onChange={(e) => setDue(e.target.value)}
+                />
+              </label>
+              <small>
+                Forecast excludes Saturdays and Sundays. Check local holidays.
+              </small>
+              {previous + h < 0 && (
+                <p role="alert">The reduction exceeds the estimated work.</p>
+              )}
               <pre>{desc || "No changes yet"}</pre>
               <button onClick={() => update({ proposal })}>
                 Save proposal
@@ -573,13 +604,18 @@ export function Desk({
                       baseline: next,
                       proposal: next,
                       changeLog: [
-                        new Date().toISOString() + " " + x + "d\n" + desc,
+                        new Date().toISOString() +
+                          " " +
+                          (accepted ? "Approved" : "Rejected") +
+                          "\n" +
+                          desc,
                         ...(p.changeLog || []),
                       ],
                     });
                     B(next);
                     F(next);
                     U("");
+                    setDue("");
                   }}
                 >
                   {x} change

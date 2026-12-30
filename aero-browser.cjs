@@ -27,6 +27,8 @@ const { chromium } = require("playwright-core"),
     console.log(await p.innerText(".stats"), await p.innerText(".ring"));
     await go(2);
     await p.waitForSelector(".finding");
+    const all = p.getByRole("button", { name: /^View all [0-9]+$/ });
+    if (await all.count()) await all.click();
     const rows = await p.locator(".finding").allInnerTexts();
     await go(6);
     let brief = await p.inputValue("textarea.input");
