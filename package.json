@@ -1,6 +1,6 @@
 {
   "name": "briefready",
-  "version": "2.4.0",
+  "version": "3.0.0",
   "description": "Browser-based project brief review with exact-source evidence and interactive clarification",
   "scripts": {
     "test": "node test.mjs && node gate.mjs && node context.mjs && node release-test.mjs && node aero-test.mjs && node evaluate.mjs",
@@ -41,5 +41,9 @@
     "axe-core": "^4.14.1",
     "playwright-core": "^1.66.1"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "sharp": "0.35.5",
+    "tar": "8.2.3"
+  }
 }

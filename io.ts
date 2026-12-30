@@ -76,7 +76,7 @@ export async function read(
   f: File,
   progress: (s: string) => void,
 ): Promise<string> {
-  if (f.size > 25000000) throw Error("Choose a file under 25 MB.");
+  if (f.size > 40000000) throw Error("Choose a file under 40 MB.");
   if (/\.pdf$/i.test(f.name)) {
     let doc = await pdf.getDocument({
       data: new Uint8Array(await f.arrayBuffer()),
@@ -87,9 +87,31 @@ export async function read(
       let pages = [];
       for (let i = 1; i <= doc.numPages; i++) {
         let p = await doc.getPage(i);
-        pages.push(
-          (await p.getTextContent()).items.map((v: any) => v.str).join(" "),
-        );
+        let text = (await p.getTextContent()).items
+          .map((v: any) => v.str)
+          .join(" ");
+        if (!text.trim()) {
+          const size = p.getViewport({ scale: 1 });
+          const viewport = p.getViewport({
+            scale: Math.min(2, 2200 / Math.max(size.width, size.height)),
+          });
+          const canvas = document.createElement("canvas");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          await p.render({ canvasContext: canvas.getContext("2d")!, viewport })
+            .promise;
+          const picture = await new Promise<Blob>((ok, no) =>
+            canvas.toBlob((b) => (b ? ok(b) : no(Error("Cannot render page")))),
+          );
+          text = await read(
+            new File([picture], "scan.png", { type: "image/png" }),
+            (v) => progress("Page " + i + " " + v),
+          );
+          canvas.width = 0;
+        }
+        pages.push(text);
+        if (pages.join(" ").length > 60000)
+          throw Error("Split this PDF into sections below 60,000 characters.");
       }
       return pages.join("\n");
     } finally {
@@ -209,6 +231,16 @@ function run<T>(
   });
 }
 export const compare = (text: string, progress: (s: string) => void) =>
-  run<string[]>("compare", text, progress);
+  (async () => {
+    const results = new Set<string>();
+    for (let i = 0; i < text.length; i += 1650) {
+      const part = text.slice(i, i + 1800);
+      progress("Reading section " + (1 + i / 1650));
+      for (const phrase of await run<string[]>("compare", part, progress))
+        if (part.includes(phrase)) results.add(phrase);
+      if (i + 1800 >= text.length) break;
+    }
+    return Array.from(results);
+  })();
 export const localChoice = (text: string, progress: (s: string) => void) =>
   run<string>("choice", text, progress);

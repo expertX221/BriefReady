@@ -151,14 +151,18 @@ const initial = (s = sample, name = "UrbanThread", type = detect(s)) => ({
   notes: "",
 });
 type Project = ReturnType<typeof initial>;
+import { Desk, Portal } from "./review";
+import { recover } from "./secure";
+const recovered = recover();
 function shared() {
+  if (recovered?.p) return recovered.p;
   if (location.hash === "#empty") return initial("", "New project", "General");
   try {
     const [s, n, t] = JSON.parse(decodeURIComponent(location.hash.slice(1)));
     if (
       typeof s === "string" &&
       s.trim() &&
-      s.length <= 24000 &&
+      s.length <= 60000 &&
       typeof n === "string" &&
       Object.hasOwn(extra, t)
     )
@@ -173,9 +177,13 @@ function App() {
     [packet, Packet] = use(false);
   const [tour, TourOpen] = use(false),
     [home, Home] = use(
-      () => location.hash === "#home" || (!location.hash && firstVisit()),
+      () =>
+        !recovered &&
+        (location.hash === "#home" || (!location.hash && firstVisit())),
     ),
-    [still, Still] = use(false),
+    [still, Still] = use(
+      matchMedia("(prefers-reduced-motion: reduce)").matches,
+    ),
     [globe, Globe] = use(true),
     [stack, StackView] = use(true),
     [editing, EditLayout] = use(false),
@@ -183,9 +191,11 @@ function App() {
   const [bot, Bot] = use(false),
     [scanned, Scanned] = use(false);
   const [p, set] = use<Project>(shared),
-    [page, Page] = use(location.hash === "#empty" ? 1 : 0),
+    [page, Page] = use<number>(
+      recovered?.page ?? (location.hash === "#empty" ? 1 : 0),
+    ),
     [undo, U] = use<Project[]>([]),
-    [versions, V] = use<Project[]>([]),
+    [versions, V] = use<Project[]>(recovered?.versions || []),
     [dark, Dark] = use(true),
     [menu, MenuOpen] = use(false),
     [msg, M] = use(""),
@@ -198,11 +208,33 @@ function App() {
     [ans, Ans] = use(""),
     [rule, R] = use(""),
     [model, Model] = use<string[]>([]),
-    [draft, S] = use(p.s),
-    [name, N] = use(p.name),
-    [type, T] = use("Auto"),
+    [draft, S] = use<string>(recovered?.draft ?? p.s),
+    [name, N] = use<string>(recovered?.name ?? p.name),
+    [type, T] = use<string>(recovered?.type ?? "Auto"),
     [pick, Pick] = use(0),
     [search, Search] = use("");
+  const [desk, DeskTab] = use(""),
+    [lost, Lost] = use(false),
+    [long, Long] = use(false);
+  React.useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        "br.recover3",
+        JSON.stringify({
+          p,
+          page,
+          draft,
+          name,
+          type,
+          versions: versions.slice(0, 4),
+        }),
+      );
+      Lost(false);
+    } catch {
+      Lost(true);
+    }
+  }, [p, page, draft, name, type, versions]);
+  React.useEffect(() => Long(false), [filter, page, search]);
   const timer = React.useRef(0);
   const [tone, Tone] = use("Friendly"),
     [palette, Palette] = use(false);
@@ -250,6 +282,16 @@ function App() {
     }
     set({
       ...p,
+      ...(v.id
+        ? {
+            session: undefined,
+            approvedHours: undefined,
+            baseline: undefined,
+            proposal: undefined,
+            changeLog: [],
+            responses: [],
+          }
+        : {}),
       ...v,
       ...(events.length ? { audit: [...events, ...p.audit] } : {}),
     });
@@ -274,7 +316,7 @@ function App() {
     Search("");
     G(false);
     Field("");
-    if (i === 1) {
+    if (i === 1 && page !== 1) {
       S(p.s);
       N(p.name);
       T(p.type);
@@ -295,7 +337,7 @@ function App() {
       if (
         !str(v.s) ||
         !v.s.trim() ||
-        v.s.length > 24000 ||
+        v.s.length > 60000 ||
         !str(v.type) ||
         !Object.hasOwn(extra, v.type) ||
         !str(v.name) ||
@@ -335,14 +377,49 @@ function App() {
           !v.audit.every(str))
       )
         throw Error();
-      update({ ...prefs(), ...v });
+      if (v.approvedHours != null && !num(v.approvedHours)) throw Error();
+      if (
+        v.changeLog &&
+        (!Array.isArray(v.changeLog) || !v.changeLog.every(str))
+      )
+        throw Error();
+      if ((v.baseline && !str(v.baseline)) || (v.proposal && !str(v.proposal)))
+        throw Error();
+      if (
+        v.responses &&
+        (!Array.isArray(v.responses) ||
+          !v.responses.every(
+            (r: any) =>
+              str(r.name) &&
+              num(r.at / 100000) &&
+              Array.isArray(r.lines) &&
+              r.lines.every(str) &&
+              Array.isArray(r.rows) &&
+              r.rows.every((x: any) => str(x.comment) && str(x.decision)),
+          ))
+      )
+        throw Error();
+      update({
+        ...prefs(),
+        ...v,
+        session: undefined,
+        baseline: v.baseline || "",
+        proposal: v.proposal || "",
+        changeLog: v.changeLog || [],
+        responses: v.responses || [],
+      } as Partial<Project>);
+      S(v.s);
+      N(v.name);
+      T(v.type);
       Model([]);
       Scanned(false);
       H("");
       go(0);
       note("Project restored");
+      return true;
     } catch {
-      note("Choose a valid BriefReady 2.0 project file.");
+      note("Choose a valid BriefReady project file.");
+      return false;
     }
   }
   function snapshot() {
@@ -350,8 +427,8 @@ function App() {
     Pick(0);
   }
   function run() {
-    if (!draft.trim() || draft.length > 24000)
-      return note("Enter between 1 and 24,000 characters.");
+    if (!draft.trim() || draft.length > 60000)
+      return note("Enter between 1 and 60,000 characters.");
     const t = type === "Auto" ? detect(draft) : type;
     if (draft !== p.s || p.type !== t) {
       snapshot();
@@ -602,16 +679,7 @@ function App() {
     );
   }
   function share() {
-    if (
-      confirm(
-        "Copy a link containing the full original request and project name? Anyone with the link can read them. Local files require the same path.",
-      )
-    )
-      copy(
-        location.href.split("#")[0] +
-          "#" +
-          encodeURIComponent(JSON.stringify([p.s, p.name, p.type])),
-      );
+    DeskTab("Share");
   }
   async function upload(files: File[]) {
     Busy("Reading files…");
@@ -620,7 +688,7 @@ function App() {
       for (let f of files) texts.push(await read(f, Busy));
       let text = texts.join("\n\n").trim();
       if (!text)
-        throw Error("No text detected. For scanned PDFs, import page images.");
+        throw Error("No readable text. Try a clearer scan or paste the text.");
       S((old) => [old, text].filter(Boolean).join("\n\n"));
       note("Text appended. Review before analysing.");
     } catch (e) {
@@ -632,7 +700,7 @@ function App() {
   async function ai() {
     if (
       !confirm(
-        "Download SmolLM2 model files from Hugging Face? The first run can take several minutes. Inference is local and uses the first 1,800 characters.",
+        "Download SmolLM2 model files from Hugging Face? The first run can take several minutes. Inference is local and uses the full request in sections.",
       )
     )
       return;
@@ -783,6 +851,24 @@ function App() {
     );
   return (
     <div className={dark ? "app night" : "app"}>
+      {desk && (
+        <Desk
+          key={p.id}
+          p={p}
+          tasks={tasks}
+          questions={active.map((x) => x.text)}
+          questionKeys={active.map((x) => x.k)}
+          quotes={settled.map((x) => x.q)}
+          estimate={estimate}
+          update={update}
+          restore={restore}
+          close={() => DeskTab("")}
+          initial={desk}
+          model={model}
+          ai={ai}
+          busy={busy}
+        />
+      )}
       {menu && (
         <button
           className="shade"
@@ -851,6 +937,9 @@ function App() {
                   "Clear this tab’s request, drafts, answers, undo and versions? Saved profiles, downloads, clipboard, browser history and model cache are separate.",
                 )
               ) {
+                try {
+                  sessionStorage.removeItem("br.recover3");
+                } catch {}
                 window.speechSynthesis?.cancel();
                 location.replace(location.href.split("#")[0] + "#empty");
                 location.reload();
@@ -935,6 +1024,45 @@ function App() {
             </button>
           </div>
         </header>
+        <div className="brbar">
+          {page === 0 && (
+            <button
+              className="brnext"
+              onClick={() =>
+                go(
+                  !p.s
+                    ? 1
+                    : risks.length
+                      ? 3
+                      : open.length
+                        ? 4
+                        : !ready
+                          ? 5
+                          : 6,
+                )
+              }
+            >
+              Next →{" "}
+              {!p.s
+                ? "Add request"
+                : risks.length
+                  ? "Check risks"
+                  : open.length
+                    ? "Resolve questions"
+                    : !ready
+                      ? "Estimate work"
+                      : "Prepare brief"}
+            </button>
+          )}
+          {["Recovery", "Context", "Changes", "Client PDF"].map((x) => (
+            <button key={x} onClick={() => DeskTab(x)}>
+              {x}
+            </button>
+          ))}
+          {lost && (
+            <strong role="alert">Recovery unavailable. Save a backup.</strong>
+          )}
+        </div>
         <motion.div
           className={"wrap view" + page}
           key={page}
@@ -1279,7 +1407,7 @@ function App() {
               <Live s={draft} type={type} />
               <div className="line">
                 <small>
-                  {draft.length} / 24,000 · English with Hindi and Tamil
+                  {draft.length} / 60,000 · English with Hindi, Telugu and Tamil
                   keywords
                 </small>
                 <button
@@ -1351,7 +1479,7 @@ function App() {
                     <details>
                       <summary>Optional local AI comparison</summary>
                       <small>
-                        SmolLM2 · 135M · first 1,800 characters. Suggestions
+                        SmolLM2 · 135M · full request in sections. Suggestions
                         never change the brief. Requires internet for model
                         files.
                       </small>
@@ -1392,7 +1520,14 @@ function App() {
                               ))}
                           </div>
                         ))
-                      : visible.map(item)}
+                      : visible
+                          .slice(0, long || focus ? undefined : 8)
+                          .map(item)}
+                    {visible.length > 8 && !graph && !focus && (
+                      <button onClick={() => Long(!long)}>
+                        {long ? "Show less" : "View all " + visible.length}
+                      </button>
+                    )}
                     {!visible.length && <p>No matching findings.</p>}
                   </>
                 ) : (
@@ -1953,7 +2088,10 @@ function App() {
               <div className="actions">
                 <button
                   onClick={() =>
-                    save(JSON.stringify(p), "BriefReady-project.json")
+                    save(
+                      JSON.stringify({ ...p, session: undefined }),
+                      "BriefReady-project.json",
+                    )
                   }
                 >
                   <Download />
@@ -2207,6 +2345,6 @@ function App() {
 }
 createRoot(document.getElementById("root")!).render(
   <MotionConfig reducedMotion="user">
-    <App />
+    {location.hash.startsWith("#review=") ? <Portal /> : <App />}
   </MotionConfig>,
 );

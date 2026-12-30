@@ -51,7 +51,9 @@ const stories = [
 ];
 export function Intro({ enter }: { enter: (how: number) => void }) {
   const [i, set] = React.useState(0),
-    [pause, toggle] = React.useState(false),
+    [pause, toggle] = React.useState(
+      () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+    ),
     reduce = useReducedMotion();
   const jump = () =>
     document

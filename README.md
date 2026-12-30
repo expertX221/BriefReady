@@ -1,6 +1,6 @@
-# BriefReady 2.4
+# BriefReady 3.0
 
-A local workspace for freelancers to review one client request before quoting. Open the supplied BriefReady-2.4.html in current desktop Chrome. The large file embeds the UI, PDF and Word readers, OCR language data and the inference runtime. No account or server is needed. See Release-2.3.md for optional local profiles and storage details. Select **Main workspace** to open the UrbanThread demo, or **New request** to start with an empty editor. The BriefReady logo returns to the introduction.
+A local workspace for freelancers to review one client request before quoting. Open [the live app](https://briefready-wcu5.onrender.com/) or build index.html using Node 24 and open it in current Chrome. The large file embeds the UI, PDF and Word readers, OCR language data and the inference runtime. No account or server is needed. See Release-2.3.md for optional local profiles and storage details. Select **Main workspace** to open the UrbanThread demo, or **New request** to start with an empty editor. The BriefReady logo returns to the introduction.
 
 ## Guided tour
 
@@ -42,14 +42,23 @@ Readiness is the percentage of weighted decision categories settled. Each requir
 
 ## Privacy and limits
 
-Guest analysis is in memory. Optional encrypted profiles persist in browser storage when you create a profile or save a snapshot. Refresh clears the workspace unless you save a project. Saved files are plain text or ordinary documents. Share copies the original request, title and template into a URL fragment. Anyone with that URL can read it, and it can appear in history. A local file link works only where the same path is available. For cross-device review transfer the app and saved project privately. Email, clipboard and exported files are outside this app. Do not share sensitive material without authorisation.
+Recovery keeps the open project, current editor and up to four recent versions in unencrypted session storage on this tab. Clear everything or sign out before leaving a shared computer. Browser storage can be unavailable. Save an encrypted backup before closing the tab. Use a long unique passphrase or generate a key and store it separately. An existing encrypted backup cannot be unlocked if you lose its passphrase. History project exports are plaintext. Optional local profile archives stay in this browser.
 
-By default no HTTP traffic is required. Only the optional model actions request Hugging Face model files. The host sees download metadata. Inference runs locally. First downloads can be large or fail on restricted networks. Model cache availability depends on the browser. Compare uses at most the first 1,800 characters. Unsupported model lines are counted and excluded. Suggestions never change the review. Verify OCR and transcripts manually. The language packs cover a few Hindi and Tamil keywords; English is the main language. Text PDFs only. Large or complex documents may exceed browser memory. Limit each file to 25 MB and the review to 24,000 characters.
+Share starts empty. Choose and review each line. Redaction covers common emails, phone numbers and web addresses only. Remove names and other sensitive material yourself. The clipboard, PDF and downloaded copies are outside the app. Old full-text links remain readable and cannot be revoked.
 
-Rules may miss implicit requirements, split qualifiers, dates and units, confuse options with conflicts, or overlook multiple owners. Estimates use your inputs and do not validate feasibility. Templates are editable starting points. No real client data or participant feedback is bundled. See STUDY.md and TOOLS.md. The MIT license covers original project code. Dependencies and optional weights have their own terms.
-Additional interaction checks run with node more.cjs.
+The optional review service receives ciphertext and connection metadata. A fragment contains a session identifier and a decryption key. Anyone holding the link can respond. Sign-off is a self-reported name, not authenticated identity. Choose 1, 6 or 24 hours as an upper bound. An idle free service can shut down and lose the review sooner. Revoke an active link in Share. Check responses, review answers before applying them and download decisions before switching projects. Once the owner session is lost you may need to wait for expiry. Never use this demo as your only copy of client records.
 
+The core engine runs offline. Optional Whisper and SmolLM2 downloads contact Hugging Face and can be slow or fail. Model comparison runs overlapping sections locally and only displays exact phrases. Context flags are review prompts. Language support beyond English is limited to selected Hindi, Tamil and Telugu cues. Verify OCR and speech manually. File limit 40 MB, request limit 60,000 characters. Large scans may exhaust memory.
 
+## Review a change
 
+1. Enter rate, capacity and task hours under Estimate.
+2. Open Changes and approve the initial request as a baseline. Paste the revised request. Confirm the line comparison and enter the net change in hours.
+3. Download the change request or add it in Share. Review the client response before approving or rejecting. A decision updates the comparison baseline and log. It leaves the original source and task estimates untouched.
+4. Client PDF provides a logo, summary, tasks, open questions and sign-off with an optional evidence appendix. Use the print dialog to save the PDF.
 
+## Development and verification
 
+Run npm ci --ignore-scripts, npm run typecheck, npm test, node round3-test.mjs and npm run build. Run node round3.cjs with Chrome installed and port 8791 available. The browser test uses a temporary local relay. The public frontend must match CLIENT_ORIGIN in relay.mjs and the relay URL in secure.ts and build.mjs. Run node relay.mjs on a free Node service. The relay stores up to 100 active reviews in memory and accepts up to ten replies per review. It uses no database or third-party inference keys.
+
+The synthetic development set contains 240 requests, including 12 dollar-symbol cases where the engine requests a currency code and the fixture expects confirmation. The additional targeted checks are synthetic too. No independent client data was included. See TOOLS.md for development assistance and third-party tools. Original code is under MIT.

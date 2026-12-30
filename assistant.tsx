@@ -88,7 +88,23 @@ export function Assistant({
     pick("");
   }
   function ask() {
-    let t = typed.toLowerCase();
+    let t = typed
+      .toLowerCase()
+      .replace(/बजट|பட்ஜெட்|బడ్జెట్/g, "budget")
+      .replace(/समय सीमा|காலக்கெடு|గడువు/g, "deadline")
+      .replace(/क्यों|ஏன்|ఎందుకు/g, "why")
+      .replace(/कितना|என்ன|ఎంత/g, "what is");
+    if (/^(find|search|locate)\s+/.test(t)) {
+      const words = t.replace(/^\S+\s+/, "").trim();
+      const found = ordered.find(
+        (y) => y.q && y.q.toLowerCase().includes(words),
+      );
+      if (found) {
+        set(found.key);
+        return reset("Why");
+      }
+      return reset("Absent");
+    }
     if (
       /estimate most|three questions|top 3|block the estimate|block my estimate/.test(
         t,
@@ -280,7 +296,7 @@ export function Assistant({
           aria-label="Assistant command"
           value={typed}
           onChange={(e) => type(e.target.value)}
-          placeholder="Why is the deadline unclear?"
+          placeholder="Ask why, or type Find checkout"
         />
         <button className="primary" disabled={!!progress || !typed.trim()}>
           Ask
@@ -350,7 +366,7 @@ export function Assistant({
       )}
       <h3>Candidate phrases</h3>
       <small>
-        Optional model download · first 1,800 characters. Only exact matches
+        Optional model download · overlapping sections. Only exact matches
         appear. No status changes.
       </small>
       <button disabled={!!progress || !!busy} onClick={propose}>

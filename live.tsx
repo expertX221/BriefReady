@@ -8,12 +8,12 @@ export function Live({ s, type }: { s: string; type: string }) {
   }, [s]);
   const a = React.useMemo(
     () =>
-      text.trim() && text.length <= 24000
+      text.trim() && text.length <= 60000
         ? analyze(text, type === "Auto" ? detect(text) : type)
         : [],
     [text, type],
   );
-  if (!s.trim() || s.length > 24000) return null;
+  if (!s.trim() || s.length > 60000) return null;
   const flags = a.filter(
     (x) =>
       x.status === "Conflict" ||

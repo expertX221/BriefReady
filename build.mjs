@@ -30,6 +30,7 @@ const css = fs
   .concat(
     fs.readFileSync("cinema.css", "utf8"),
     fs.readFileSync("panels.css", "utf8"),
+    fs.readFileSync("review.css", "utf8"),
   )
   .replace(
     "DISPLAY64",
@@ -53,7 +54,7 @@ const css = fs
     ),
   );
 const policy =
-  "default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; worker-src blob:; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; connect-src blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; base-uri 'none'";
+  "default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; worker-src blob:; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; connect-src https://briefready-relay.onrender.com blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; base-uri 'none'";
 const worker = (
   await build({
     entryPoints: ["model-worker.ts"],
@@ -79,7 +80,7 @@ fs.writeFileSync(
   "index.html",
   '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' +
     policy +
-    '"><title>BriefReady 2.4 • Project workspace</title><style>' +
+    '"><title>BriefReady 3.0 • Project workspace</title><style>' +
     css +
     '</style><body><div id="root"></div><script>' +
     code.replace(/<\/script/gi, "<\\/script") +

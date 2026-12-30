@@ -60,6 +60,9 @@ export function Vault({ entry }: { entry: Omit<Entry, "id" | "when"> | null }) {
     P(false);
   }
   function lock() {
+    try {
+      sessionStorage.removeItem("br.recover3");
+    } catch {}
     U(null);
     close();
     window.speechSynthesis?.cancel();

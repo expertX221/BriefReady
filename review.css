@@ -1,0 +1,227 @@
+.app .brbar,
+.brtabs,
+.brtop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.app .brbar {
+  margin: 12px auto 0;
+  width: 94%;
+  max-width: 1300px;
+}
+.brbar button,
+.brdesk button,
+.brclient button {
+  font:
+    600 14px/1.35 DM,
+    system-ui;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 10px 15px;
+  min-height: 42px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.brbar .brnext,
+.brdesk button[aria-pressed="true"],
+.brclient button,
+.brdesk button:hover,
+.brbar button:hover {
+  background: #086654;
+  color: white;
+}
+.brbar .brnext {
+  margin-right: auto;
+}
+.brdesk button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.brdesk,
+.brclient {
+  color: var(--text);
+  background: var(--bg);
+  width: min(760px, 96vw);
+  border: 0;
+  padding: clamp(14px, 3vw, 34px);
+  border-radius: 22px;
+  overflow-wrap: anywhere;
+  font:
+    16px/1.55 DM,
+    system-ui;
+}
+.brdesk {
+  max-height: 91dvh;
+  margin: auto;
+}
+.brclient {
+  margin: 0 auto;
+  min-height: 100vh;
+}
+.brdesk::backdrop {
+  background: #031c20bb;
+  backdrop-filter: blur(5px);
+}
+.brtop {
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.brdesk label,
+.brclient label {
+  display: block;
+  font-weight: 600;
+  margin: 16px 0;
+}
+:is(.brdesk, .brclient) :is(input:not([type="checkbox"]), textarea, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  color: var(--text);
+  background: var(--card);
+  font:
+    16px/1.45 DM,
+    system-ui;
+  border-radius: 10px;
+  border: 1px solid #698780;
+  margin-top: 6px;
+}
+.brdesk input[type="checkbox"] {
+  width: auto;
+}
+.brdesk pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.brdesk section,
+.brclient section,
+.brdesk pre {
+  background: var(--card);
+  padding: 18px;
+  border-radius: 14px;
+  margin: 14px 0;
+}
+.brdesk h2,
+.brclient h1 {
+  font-size: clamp(22px, 4vw, 30px);
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.brpaper {
+  background: white;
+  color: #163932;
+  margin-top: 20px;
+  padding: 6%;
+  border-top: 5px solid #087663;
+}
+.brpaper img {
+  max-width: 160px;
+  max-height: 84px;
+  display: block;
+  margin-bottom: 20px;
+}
+.brpaper h2 {
+  color: #076758;
+  font-size: 20px;
+  border-bottom: 1px solid #bed8d2;
+  padding-bottom: 8px;
+  margin: 26px 0 8px;
+}
+.brpaper p {
+  white-space: pre-wrap;
+  break-inside: avoid;
+}
+.app .view0 .dashboard > .hero {
+  min-height: 220px;
+  padding-block: 18px;
+}
+.app .view0 .dashboard .ring {
+  width: clamp(108px, 9vw, 145px);
+}
+.app aside nav button {
+  font-size: 15px;
+}
+.app small {
+  font-size: 13px;
+}
+.app .live details {
+  max-height: none;
+  overflow: visible;
+}
+.premiere .cover {
+  min-height: min(810px, 88svh);
+}
+:focus-visible {
+  outline: 3px solid #16bd9e;
+  outline-offset: 3px;
+}
+@media (max-width: 650px) {
+  .app .brbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .brbar .brnext {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .brbar button,
+  .brtabs button {
+    padding: 8px 9px;
+  }
+  .brdesk {
+    max-height: 96dvh;
+  }
+  .app .hero {
+    min-height: 270px;
+  }
+  .app .quote {
+    position: static;
+    max-height: none;
+  }
+  .app .source {
+    position: static;
+  }
+  .brclient {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation-duration: 0.01ms !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  .app:has(.brdesk) .print,
+  .brdesk::backdrop,
+  .brdesk > :not(.brpaper),
+  .brclient button {
+    display: none !important;
+  }
+  .app > .brdesk[open],
+  .app > .brclient {
+    display: block !important;
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+    width: auto !important;
+    padding: 0 !important;
+    color: #111;
+    background: white;
+  }
+  .brpaper {
+    padding: 0;
+    margin: 0;
+  }
+  .brpaper h2 {
+    break-after: avoid;
+  }
+}

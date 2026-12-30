@@ -90,15 +90,15 @@ export function verify(s: string, start: number, q: string) {
 export const rules: [string, RegExp, string?, string?][] = [
   [
     "Deliverable",
-    /\b(?:e[- ]?commerce (?:website|platform|site|store)|online store|websites?|landing pages?|web sites?|(?:mobile |web |android |ios )?apps?|applications?|(?:admin |customer )?dashboards?|logos?|brand identity|brochures?|flyers?|posters?|presentations?|pitch decks?|videos?|animations?|sites?|portals?|plugins?|chatbots?|newsletters?|articles?|blog posts?|reports?|wireframes?|prototypes?|apis?|banners?|social media posts?|design systems?|mockups?|illustrations?|machine learning model|AI model|IoT system|sensor network)\b|वेबसाइट|ऐप|வலைத்தளம்|செயலி/gi,
+    /\b(?:e[- ]?commerce (?:website|platform|site|store)|online store|websites?|landing pages?|web sites?|(?:mobile |web |android |ios )?apps?|applications?|(?:admin |customer )?dashboards?|logos?|brand identity|brochures?|flyers?|posters?|presentations?|pitch decks?|videos?|animations?|sites?|portals?|plugins?|chatbots?|newsletters?|articles?|blog posts?|reports?|wireframes?|prototypes?|apis?|banners?|social media posts?|design systems?|mockups?|illustrations?|machine learning model|AI model|IoT system|sensor network)\b|वेबसाइट|ऐप|வலைத்தளம்|செயலி|இணையதளம்|వెబ్‌సైట్|వెబ్సైట్|యాప్/gi,
   ],
   [
     "Scope",
-    /\b(?:\d+(?:\s*[-–]\s*\d+)? (?:pages|screens)|(?:home|about us|about|contact|pricing|product|services|blog|portfolio|faq) pages?|(?:contact|booking|signup|sign-up|registration|feedback) forms?|(?:online )?(?:bookings?|payments?|reservations?)|checkout|(?:shopping )?cart|pickup slots?|(?:handwritten )?gift notes?|loyalty program(?:me)?|guest checkout|check out as a guest|search|filters?|log ?in(?: using Google)?|sign[- ]?up|authentication|user accounts?|gallery|blog(?! post)|live chat|dark mode|(?:google |sales )?analytics|(?:automated email )?notifications?|maps?|reviews?|product catalog|newsletter signup|CMS|file upload|wishlist|track orders|order tracking|discount coupons|SEO|(?:AI.powered )?(?:product )?recommendations|multilingual support|subtitles|captions|voiceover|illustrations?|interviews?|sources|chapters?|sections?|export to \w+)\b|लॉगिन|உள்நுழைவு/gi,
+    /\b(?:\d+(?:\s*[-–]\s*\d+)? (?:pages|screens)|(?:home|about us|about|contact|pricing|product|services|blog|portfolio|faq) pages?|(?:contact|booking|signup|sign-up|registration|feedback) forms?|(?:online )?(?:bookings?|payments?|reservations?)|checkout|(?:shopping )?cart|pickup slots?|(?:handwritten )?gift notes?|loyalty program(?:me)?|guest checkout|check out as a guest|search|filters?|log ?in(?: using Google)?|sign[- ]?up|authentication|user accounts?|gallery|blog(?! post)|live chat|dark mode|(?:google |sales )?analytics|(?:automated email )?notifications?|maps?|reviews?|product catalog|newsletter signup|CMS|file upload|wishlist|track orders|order tracking|discount coupons|SEO|(?:AI.powered )?(?:product )?recommendations|multilingual support|subtitles|captions|voiceover|illustrations?|interviews?|sources|chapters?|sections?|export to \w+)\b|लॉगिन|உள்நுழைவு|లాగిన్|கட்டணம்|भुगतान|చెల్లింపు/gi,
   ],
   [
     "Style",
-    /\b(?:simple|modern|clean|professional|beautiful|sleek|cool|amazing|minimal(?:ist)?|premium|elegant|intuitive|user.friendly|eye.catching|polished|stylish|bold|fresh|attractive|visually stunning|easy to use|like (?:amazon|zara|nike))\b|आधुनिक|நவீன/gi,
+    /\b(?:simple|modern|clean|professional|beautiful|sleek|cool|amazing|minimal(?:ist)?|premium|elegant|intuitive|user.friendly|eye.catching|polished|stylish|bold|fresh|attractive|visually stunning|easy to use|like (?:amazon|zara|nike))\b|आधुनिक|நவீன|ఆధునిక/gi,
     "vague",
   ],
   [
@@ -107,7 +107,7 @@ export const rules: [string, RegExp, string?, string?][] = [
   ],
   [
     "Deadline",
-    /\b(?:\d{4}-\d\d-\d\d|\d{1,2}(?:st|nd|rd|th)? (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*(?:,? \d{4})?|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}(?:st|nd|rd|th)?(?:,? \d{4})?|\d{1,2}\/\d{1,2}\/\d{2,4}|end of Q[1-4]|next (?:week|month)|(?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today|(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -](?:days?|weeks?|months?|years?)|asap|soon|quickly|urgent(?:ly)?|as soon as possible|shortly)\b|जल्दी|விரைவில்/gi,
+    /\b(?:\d{4}-\d\d-\d\d|\d{1,2}(?:st|nd|rd|th)? (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*(?:,? \d{4})?|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}(?:st|nd|rd|th)?(?:,? \d{4})?|\d{1,2}\/\d{1,2}\/\d{2,4}|end of Q[1-4]|next (?:week|month)|(?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today|(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -](?:days?|weeks?|months?|years?)|asap|soon|quickly|urgent(?:ly)?|as soon as possible|shortly)\b|जल्दी|விரைவில்|త్వరగా|जल्द ही|உடனே/gi,
   ],
   [
     "Owner",
@@ -187,7 +187,7 @@ export const rules: [string, RegExp, string?, string?][] = [
 export function detect(s: string) {
   return /online store|e.?commerce|shopping cart|checkout/i.test(s)
     ? "E-commerce"
-    : /website|landing page|वेबसाइट|வலைத்தளம்/i.test(s)
+    : /website|landing page|वेबसाइट|வலைத்தளம்|இணையதளம்|వెబ్‌సైట్|వెబ్సైట్/i.test(s)
       ? "Website"
       : /mobile app|\bapp\b|ऐप|செயலி/i.test(s)
         ? "App"
@@ -378,7 +378,7 @@ export function analyze(s: string, type = detect(s), today = localDay()) {
                 : "Direct wording";
         if (
           k === "Budget" &&
-          !/budget|ceiling|spend|cap|cost|price|pay|बजट|பட்ஜெட்/i.test(t)
+          !/budget|ceiling|spend|cap|cost|price|pay|बजट|பட்ஜெட்|బడ్జెట్/i.test(t)
         ) {
           soft = true;
           why = "Amount without a clear budget label";

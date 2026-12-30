@@ -156,7 +156,7 @@ const steps = [
     ".tools",
     "Toolbar · Commands",
     "Work faster with shortcuts",
-    "Open Commands with Ctrl + K or ⌘ + K to search tabs and copy questions. Undo reverses a recent edit. Share copies a link containing the original message, so keep sensitive requests private.",
+    "Open Commands with Ctrl + K or ⌘ + K to search tabs and copy questions. Undo reverses a recent edit. Share lets you preview selected lines and create a temporary review link.",
     Command,
   ],
   [
