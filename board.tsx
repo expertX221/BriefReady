@@ -1,3 +1,4 @@
+import {answerFor, itemKey} from "./engine";
 import React, {
   useState,
   useRef,
@@ -328,7 +329,7 @@ export function Insights({
   );
   const [filter, set] = useState(false);
   const visible = dates.filter(
-    (x) => !filter || (!answers[x.k] && x.status !== "Confirmed"),
+    (x) => !filter || (!answerFor(answers,x) && x.status !== "Confirmed"),
   );
   const groups = [...new Set(risks.map((x) => x.k))];
   return (
@@ -346,7 +347,7 @@ export function Insights({
             </button>
           </div>
           <Calendar
-            items={visible.filter((x) => !answers[x.k])}
+            items={visible.filter((x) => !answerFor(answers,x))}
             open={resolve}
           />
           <div className="panelScroll">
@@ -354,13 +355,13 @@ export function Insights({
               <button
                 className="factRow"
                 key={x.key}
-                onClick={() => resolve(x.k)}
+                onClick={() => resolve(itemKey(x))}
               >
                 <span>
                   <small>
-                    {x.k} · {answers[x.k] ? "Answered" : x.status}
+                    {x.k} · {answerFor(answers,x) ? "Answered" : x.status}
                   </small>
-                  {answers[x.k] || x.q}
+                  {answerFor(answers,x) || x.q}
                 </span>
                 <ArrowUpRight />
               </button>

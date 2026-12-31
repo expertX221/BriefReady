@@ -37,7 +37,7 @@ export function Portal() {
       M(
         "Available until " +
           new Date(r.until).toLocaleString() +
-          " or an earlier service restart. Save your copy before leaving.",
+          ". Save your copy before leaving.",
       );
     })().catch((e) => M(String(e)));
   }, []);
@@ -120,6 +120,7 @@ export function Portal() {
   );
 }
 export function Desk({
+  auto,
   p,
   tasks,
   questions,
@@ -330,7 +331,7 @@ export function Desk({
               }}
             />
           </label>
-          <Archive p={p} password={password} restore={restore} close={close} />
+          <Archive auto={auto} p={p} password={password} restore={restore} close={close} />
         </>
       )}
       {tab === "Share" && (
@@ -381,7 +382,7 @@ export function Desk({
           </label>
           <p>
             Encrypted in your browser. Anyone with this link can read and
-            respond. Sessions end on expiry, revocation, sleep or restart. Save
+            respond. Reviews expire or can be revoked. A temporary relay can lose them on restart. Save
             responses before leaving.
           </p>
           {lines.length > 60 && (
@@ -554,8 +555,8 @@ export function Desk({
                     <button
                       onClick={() => {
                         const k = questionKeys[questions.indexOf(r.lines[j])];
-                        if (confirm("Save this client answer for " + k + "?"))
-                          update({ answers: { ...p.answers, [k]: a.comment } });
+                        if (confirm("Save this client answer for " + k + " and rebuild documents? Edited drafts remain available through Undo."))
+                          update({ answers: { ...p.answers, [k]: a.comment }, edits:{} });
                       }}
                     >
                       Use answer

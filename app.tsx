@@ -21,6 +21,9 @@ import {
   risksFor,
 } from "./suggest";
 import { review, compose, validFact } from "./engine";
+import {answerFor, itemKey} from "./engine";
+import { Workbench } from "./workbench";
+import { useAutosave } from "./archive";
 import React, { useState as use, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -136,6 +139,7 @@ const initial = (s = sample, name = "UrbanThread", type = detect(s)) => ({
   name,
   type,
   id: crypto.randomUUID() as string,
+  links: [] as string[],
   answers: {} as Answers,
   over: {} as Answers,
   edits: {} as Answers,
@@ -235,6 +239,7 @@ function App() {
     }
   }, [p, page, draft, name, type, versions]);
   React.useEffect(() => Long(false), [filter, page, search]);
+  const auto = useAutosave(p);
   const timer = React.useRef(0);
   const [tone, Tone] = use("Friendly"),
     [palette, Palette] = use(false);
@@ -360,6 +365,7 @@ function App() {
         !Array.isArray(obj) &&
         Object.values(obj).every(test);
       if (
+        (v.links!=null && (!Array.isArray(v.links)||!v.links.every(str))) ||
         !valid(v.answers, str) ||
         !valid(v.edits, str) ||
         !valid(v.over, (x) => ["Confirmed", "Unclear"].includes(x)) ||
@@ -402,6 +408,7 @@ function App() {
       update({
         ...prefs(),
         ...v,
+        links: v.links || [],
         session: trusted && v.session && /^[a-f0-9]{48}$/.test(v.session.id) && /^[a-f0-9]{48}$/.test(v.session.owner) && str(v.session.secret) && Array.isArray(v.session.lines) && v.session.lines.every(str) ? v.session : undefined,
         baseline: v.baseline || "",
         proposal: v.proposal || "",
@@ -445,8 +452,8 @@ function App() {
   const before = score(base, {}, p.type),
     now = score(a, p.answers, p.type),
     open = ranked(a, p.answers, p.weights);
-  const risks = a.filter((x) => x.risk && !p.answers[x.k]),
-    settled = a.filter((x) => validFact(p.s, x) && !p.answers[x.k]),
+  const risks = a.filter((x) => x.risk && !answerFor(p.answers,x)),
+    settled = a.filter((x) => validFact(p.s, x) && !answerFor(p.answers,x)),
     current = a.find((x) => x.key === focus);
   const tasks = [
     ...new Set([
@@ -529,6 +536,16 @@ function App() {
         Number(p.decisions[y.k] === "accepted") -
         Number(p.decisions[x.k] === "accepted"),
     );
+  function items(k:string) { return a.filter(x=>x.k===k); }
+  function decisionKey(x:Finding) {
+    return items(x.k).length>1 && !p.answers[x.k] ? itemKey(x) : x.k;
+  }
+  const individual = active.flatMap(row=>{
+    const list = items(row.k);
+    return list.length<2?[row]:list.filter(x=>x.status!=="Confirmed"&&!answerFor(p.answers,x)).map(x=>({...row,k:itemKey(x),text:"["+x.key+"] "+(x.q?"Regarding “"+x.q+"” — ":"")+(p.wording[row.k]?.trim()||questions[row.k])}));
+  });
+  const selected = a.find(x=>itemKey(x)===field);
+  const category = selected?.k || field;
   const qs = active
     .slice(0, 5)
     .map((x, i) => i + 1 + ". " + x.text)
@@ -617,6 +634,13 @@ function App() {
     }
   }
   function resolve(k: string) {
+    const exact=a.find(x=>itemKey(x)===k);
+    if(exact) k=decisionKey(exact);
+    const group=items(k);
+    if(group.length>1&&!p.answers[k]){
+      const x=group.find(x=>x.status!=="Confirmed"&&!answerFor(p.answers,x)) || group[0];
+      k=itemKey(x);
+    }
     go(4);
     Field(k);
     Ans(p.answers[k] || "");
@@ -757,7 +781,7 @@ function App() {
         <div className="line">
           <strong>{x.k}</strong>
           {badge(x.status)}
-          {p.answers[x.k] && badge("Answered")}
+          {answerFor(p.answers,x) && badge("Answered")}
         </div>
         {x.q && (
           <button className="cite" onClick={() => locate(x)}>
@@ -782,7 +806,7 @@ function App() {
           )}{" "}
           <button onClick={() => R(x.rule)}>{x.rule}</button>
         </small>
-        {p.answers[x.k] && <p>Clarification · {p.answers[x.k]}</p>}
+        {answerFor(p.answers,x) && <p>Clarification · {answerFor(p.answers,x)}</p>}
         {page === 3 && (
           <p>
             {x.risk} impact · {questions[x.k]}
@@ -811,8 +835,8 @@ function App() {
                 <option>Unclear</option>
               </select>
             )}
-          <button hidden={x.k === "Context"} onClick={() => resolve(x.k)}>
-            {p.answers[x.k] ? "Edit answer" : "Clarify"} <ArrowRight />
+          <button hidden={x.k === "Context"} onClick={() => resolve(decisionKey(x))}>
+            {answerFor(p.answers,x) ? "Edit answer" : "Clarify"} <ArrowRight />
           </button>
         </div>
       </motion.section>
@@ -856,8 +880,8 @@ function App() {
           key={p.id}
           p={p}
           tasks={tasks}
-          questions={active.map((x) => x.text)}
-          questionKeys={active.map((x) => x.k)}
+          auto={auto} questions={individual.map((x) => x.text)}
+          questionKeys={individual.map((x) => x.k)}
           quotes={settled.map((x) => x.q)}
           estimate={estimate}
           update={update}
@@ -1115,6 +1139,13 @@ function App() {
               </div>
             )}
           </div>
+          {page===0 && <Workbench p={p} a={a} auto={auto} update={update} projects={()=>DeskTab("Recovery")} clarify={(x:Finding)=>resolve(decisionKey(x))} locate={(x:Finding)=>{go(2);locate(x)}} append={(msg:string)=>{
+            const next=p.s+"\n\n"+msg;
+            if(next.length>60000)return note("This update exceeds 60,000 characters.");
+            if(!confirm("Analyse as a new version? The current review will remain in History. Answers and estimates need rechecking. Save any active client link in Recovery first."))return;
+            snapshot();update({...initial(next,p.name,p.type),rate:p.rate,currency:p.currency,capacity:p.capacity,brand:p.brand});
+            S(next); N(p.name); T(p.type); H(""); Model([]);Scanned(false);go(7);
+          }}/>}
           {[1, 2, 4, 6].includes(page) && (
             <div className="journey">
               {[1, 2, 4, 6].map((v, i) => (
@@ -1303,8 +1334,7 @@ function App() {
                   </div>
                   <small>
                     Settled points ÷ total points. Required decisions count
-                    twice. Confirm all findings in a category or record a
-                    clarification to settle it. This measures completeness, not
+                    twice. Each unresolved item needs its own answer before the category earns points. This measures completeness, not
                     accuracy.
                   </small>
                 </article>
@@ -1553,7 +1583,7 @@ function App() {
             <>
               <article>
                 <div className="line">
-                  <h2>{open.length} open decisions</h2>
+                  <h2>{open.length} open categories</h2>
                   <strong>
                     {before.value}% → {now.value}% ready
                   </strong>
@@ -1569,7 +1599,7 @@ function App() {
                   </button>
                   <button
                     disabled={!active.length}
-                    onClick={() => questionnaire(p.name, active, p.id)}
+                    onClick={() => questionnaire(p.name, individual, p.id)}
                   >
                     <Download />
                     Client form
@@ -1587,7 +1617,7 @@ function App() {
                           let j = JSON.parse(await f.text());
                           if (j.id !== p.id) throw Error();
                           let v = Object.fromEntries(
-                            open
+                            individual
                               .filter(
                                 (x) =>
                                   typeof j.answers[x.k] === "string" &&
@@ -1656,16 +1686,18 @@ function App() {
                         <X />
                       </button>
                     </div>
-                    <p>{questions[field]}</p>
+                    <p>{questions[category]}</p>
+                    {selected && <label>Requirement to clarify
+                    <select value={field} onChange={e=>resolve(e.target.value)}>{items(category).map(x=><option value={itemKey(x)} key={x.key}>{answerFor(p.answers,x)?"Answered":x.status} · {x.q||x.k} [{x.key}]</option>)}</select></label>}
                     {a
-                      .filter((x) => x.k === field && x.q)
+                      .filter((x) => (selected ? x===selected : x.k === field) && x.q)
                       .map((x) => (
                         <p key={x.key}>
                           “{x.q}” · {x.status}
                         </p>
                       ))}
                     <label>
-                      Complete decision for this category
+                      {selected ? "Decision for this requirement only" : "Complete decision for this category"}
                       <textarea
                         autoFocus
                         placeholder="Record the client’s answer…"

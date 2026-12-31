@@ -154,7 +154,7 @@ export function reply(
     (x) =>
       (!topic || x.k === topic) &&
       (!risks || !!x.risk || x.status === "Conflict") &&
-      (!missing || (x.status !== "Confirmed" && !answers[x.k])),
+      (!missing || (x.status !== "Confirmed" && !answers[x.k] && !answers[x.k+" · "+x.key])),
   );
   const terms = prompt.toLowerCase().match(/[\p{L}\p{M}\p{N}]{3,}/gu) || [];
   const refs = all
@@ -208,5 +208,6 @@ export function reply(
             "విడుదల తేదీ ఏది?",
           )
         : "";
-  return { topic, refs, label, follow };
+  const notes=topic?a.filter(x=>x.k===topic && answers[x.k+" · "+x.key]).map(x=>x.key+" — "+answers[x.k+" · "+x.key]):[];
+  return { topic, refs, label: [label,...notes].join("\n"), follow };
 }

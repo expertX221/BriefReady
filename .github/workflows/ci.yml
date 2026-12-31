@@ -32,3 +32,6 @@ jobs:
       - run: node portal-test.cjs
       - run: node aero-browser.cjs
       - run: node board-test.cjs
+      - run: node check32.mjs
+      - run: node release31.cjs
+      - run: node workspace32.cjs

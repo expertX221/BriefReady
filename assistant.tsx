@@ -1,5 +1,6 @@
 import { Listen } from "./voice";
 import { preferredDeadline } from "./engine";
+import {answerFor, itemKey} from "./engine";
 import React, { useState } from "react";
 import { X, Sparkles, Copy } from "lucide-react";
 import { questions, ranked, verify, compose } from "./engine";
@@ -66,7 +67,7 @@ export function Assistant({
       .map((g) => a.find((y) => y.k === g.k && y.status !== "Confirmed")!)
       .filter(Boolean),
     Risks: a
-      .filter((y) => y.risk && !answers[y.k])
+      .filter((y) => y.risk && !answerFor(answers,y))
       .sort((u, v) => Number(v.risk === "High") - Number(u.risk === "High")),
     Readiness: gaps
       .map((g) => a.find((y) => y.k === g.k && y.status !== "Confirmed")!)

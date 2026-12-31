@@ -243,3 +243,21 @@
 .converse details{margin-top:12px;padding:10px;border-top:1px solid var(--line)}
 .converse button[aria-pressed=true]{background:#086654;color:white}
 .converse blockquote{margin:8px 0;border-left:3px solid var(--accent);padding-left:12px}
+
+.brWorkbench{margin:0 0 16px;min-width:0;overflow-wrap:anywhere}
+.brControls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.brControls button,.brNode button{min-width:0;white-space:normal;height:auto;text-align:left;overflow-wrap:anywhere}
+.brControls button[aria-expanded=true],.brBranch button[aria-pressed=true]{background:#115e59;color:white}
+.brInset{margin-top:12px;padding:clamp(12px,2vw,26px);border:1px solid #7896a566;border-radius:20px;background:linear-gradient(125deg,#2dd4bf12,transparent)}
+.brInset :is(input,select,textarea){width:100%;max-width:100%;display:block;margin:8px 0}
+.brMap{display:grid;grid-template-columns:minmax(180px,30%) minmax(0,1fr);gap:20px;margin:16px 0}
+.brBranch{overflow:auto;max-height:440px;padding:4px 4px 4px 14px;border-left:2px solid #289e93}
+.brBranch button{width:100%;justify-content:space-between;position:relative;white-space:normal;height:auto;margin:3px 0;text-align:left}
+.brBranch button:before{content:"";position:absolute;width:14px;height:1px;background:#289e93;left:-15px}
+.brBranch small{color:inherit}
+.brNode{border-left:3px solid #289e93;padding:10px 14px;background:#7f9dab13;margin:8px 0;border-radius:0 12px 12px 0}
+.brNode strong{display:block;margin-bottom:6px}
+@media(max-width:720px){.brMap{grid-template-columns:minmax(0,1fr)}.brBranch{max-height:165px}.brControls button{flex:auto}}
+
+.app.night .brbar button:not(.brnext), .app.night .brControls button:not([aria-expanded=true]) {color:#f1f9ff!important;background:#183246!important;transition:transform .18s}
+.app.night .brbar button:hover,.app.night .brControls button:hover,.app.night .brbar .brnext {background:#086654!important;color:#fff!important}

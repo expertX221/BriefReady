@@ -646,6 +646,19 @@ export function analyze(s: string, type = detect(s), today = localDay()) {
       else x.day = d;
     }
   }
+  // An explicit correction warrants review. Never silently discard an earlier commitment.
+  for (const k of ["Budget","Deadline","Start","Revisions","Duration","Length"]) {
+    const group = a.filter(x=>x.k===k && x.q);
+    for (const next of group) {
+      const prefix = s.slice(Math.max(0,next.start-110),next.start).split(/[.!?;\n]/).pop()!;
+      if (!/\b(?:correction|revised|instead of|supersedes?|replace(?:s)?|disregard|ignore the previous|changed to|moved to|new limit)\b/i.test(prefix)) continue;
+      for(const prev of group) {
+        if(prev.start>=next.start || prev.q===next.q) continue;
+        const reason = "Possible correction across messages. Confirm which value applies.";
+        conflict(prev,reason);conflict(next,reason);
+      }
+    }
+  }
   for (let start of a.filter((x) => x.k === "Start" && x.day))
     for (let end of a.filter((x) => x.k === "Deadline" && x.day))
       if (start.day! > end.day!) {
@@ -726,13 +739,19 @@ export type Answers = Record<string, string>;
 export function groups(a: Finding[]) {
   return [...new Set(a.map((x) => x.k))];
 }
+export function itemKey(x: Finding) {
+  return x.k + " · " + x.key;
+}
+export function answerFor(answers: Answers, x: Finding) {
+  return answers[itemKey(x)]?.trim() || answers[x.k]?.trim() || "";
+}
 export function score(a: Finding[], answers: Answers, type: string) {
   let keys = groups(a).filter((k) => k !== "Context"),
     weights = keys.map((k) => (required(type).includes(k) ? 2 : 1));
   let settled = keys.map(
     (k) =>
       !!answers[k]?.trim() ||
-      a.every((x) => x.k !== k || x.status === "Confirmed"),
+      a.every((x) => x.k !== k || x.status === "Confirmed" || !!answerFor(answers,x)),
   );
   return {
     keys,
@@ -748,7 +767,7 @@ export function ranked(a: Finding[], answers: Answers, w: number[]) {
   return groups(a)
     .flatMap((k) => {
       if (k === "Context") return [];
-      let open = a.filter((x) => x.k === k && x.status !== "Confirmed");
+      let open = a.filter((x) => x.k === k && x.status !== "Confirmed" && !answerFor(answers,x));
       if (!open.length || answers[k]?.trim()) return [];
       let impact = [
         /Payment terms|Mobile scope|Optional scope|Support hours|Migration|Translation|Deliverable|Scope|Budget|Length|Duration|Payments|Revisions|Maintenance|Exclusion|Access|Data cleanup|Practice build/.test(
@@ -905,6 +924,10 @@ export function compose(s: string, a: Finding[], answers: Answers) {
   const notes = groups(a)
     .filter((k) => answers[k]?.trim())
     .map((k) => k + " — " + answers[k]);
+  for (const x of a) {
+    const id = itemKey(x);
+    if (answers[id]?.trim()) notes.push(id + (x.q ? " (“"+x.q+"”)" : "") + " — " + answers[id]);
+  }
   return {
     lines,
     removed,

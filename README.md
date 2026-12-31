@@ -1,4 +1,12 @@
-# BriefReady 3.1
+# BriefReady 3.2
+
+## Working with a client
+
+- Open **Requirement map** on Overview. Search by wording or category, select a quote to inspect its source, and clarify individual items. A category earns points only once all its outstanding items have answers. Previous category-wide answers from older projects remain valid.
+- Add a planning dependency by selecting the prerequisite, then choose **Add dependency**. Links live in the project, are reversible with Undo and never change the client brief.
+- **Add follow-up** appends the exact new message and opens History. Review both versions. Corrections to numeric fields are prompts for human review. The latest value is never selected automatically. The new review starts with fresh answers and estimates.
+- **My projects** opens Recovery. Enable encrypted autosave with a passphrase for the current analysed project. Wait for Saved on device. Each session creates one rolling copy, and you must re-enable autosave on reload or project change. Unlock names with the same passphrase to search saved projects. Keep a portable backup too.
+- Run `node check32.mjs` and, after building, `node workspace32.cjs` for regression checks. The browser test uses Chrome and synthetic data.
 
 A local workspace for freelancers to review one client request before quoting. Open [the live app](https://briefready-wcu5.onrender.com/) or build index.html using Node 24 and open it in current Chrome. The large file embeds the UI, PDF and Word readers, OCR language data and the inference runtime. No account or server is needed. See Release-2.3.md for optional local profiles and storage details. Select **Main workspace** to open the UrbanThread demo, or **New request** to start with an empty editor. The BriefReady logo returns to the introduction.
 
@@ -25,7 +33,7 @@ Select Arrange, then move cards within their groups using the grip or arrow butt
 ## Demo in 90 seconds
 
 1. On UrbanThread, click Conflict. Select each amount to locate its exact characters. Risk radar shows the other open commitments. Open a rule ID for the matched pattern.
-2. Open Clarifications. Select Budget, enter a hypothetical agreed limit and save. The score updates. The original evidence stays visible. Reopen a decision or Undo to reverse it.
+2. Open Clarifications. Select Budget and clarify each competing figure separately. The score updates after the last open figure. The original evidence stays visible. Reopen a decision or Undo to reverse it.
 3. Download Client form. Save the project in History before closing the tab. Open the client form separately, enter an answer and download its JSON. In the same review use Import answers. After refresh use History → Open project first.
 4. Add your own hourly rate and effort under Estimate. Documents offers protected source drafts and editable client messages, questions only, checklist, Word, Markdown, JSON and text. To save PDF use Print / PDF → Save as PDF. Email opens your configured mail application.
 5. Choose New request. Paste messages or append files, check the imported text and select Analyse request. History compares findings, decisions and edited drafts. Restoring a snapshot restores the whole project, including estimates. Undo restores previous project states. The project file stores the current state only.
@@ -54,7 +62,7 @@ Recovery keeps the open project, current editor and up to four recent versions i
 
 Share starts empty. Choose and review each line. Redaction covers common emails, phone numbers and web addresses only. Remove names and other sensitive material yourself. The clipboard, PDF and downloaded copies are outside the app. Old full-text links remain readable and cannot be revoked.
 
-The optional review service receives ciphertext and connection metadata. A fragment contains a session identifier and a decryption key. Anyone holding the link can respond. Sign-off is a self-reported name, not authenticated identity. Choose 1, 6 or 24 hours as an upper bound. An idle free service can shut down and lose the review sooner. Revoke an active link in Share. Check responses, review answers before applying them and download decisions before switching projects. Once the owner session is lost you may need to wait for expiry. Never use this demo as your only copy of client records.
+The optional review service receives ciphertext and connection metadata. A fragment contains a session identifier and a decryption key. Anyone holding the link can respond. Sign-off is a self-reported name, not authenticated identity. Choose 1, 6 or 24 hours as an upper bound. The hosted relay uses PostgreSQL. Expired records become inaccessible and are removed on the next authorized relay operation. In-memory deployments lose records on restart. Revoke an active link in Share. Check responses, review answers before applying them and download decisions before switching projects. Once the owner session is lost you may need to wait for expiry. Never use this demo as your only copy of client records.
 
 The core engine runs offline. Optional Whisper and SmolLM2 downloads contact Hugging Face and can be slow or fail. Model comparison runs overlapping sections locally and only displays exact phrases. Context flags are review prompts. Language support beyond English is limited to selected Hindi, Tamil and Telugu cues. Verify OCR and speech manually. File limit 40 MB, request limit 60,000 characters. Large scans may exhaust memory.
 
@@ -67,6 +75,6 @@ The core engine runs offline. Optional Whisper and SmolLM2 downloads contact Hug
 
 ## Development and verification
 
-Run npm ci --ignore-scripts, npm run typecheck, npm test, node round3-test.mjs and npm run build. Run node round3.cjs with Chrome installed and port 8791 available. The browser test uses a temporary local relay. The public frontend must match CLIENT_ORIGIN in relay.mjs and the relay URL in secure.ts and build.mjs. Run node relay.mjs on a free Node service. The relay stores up to 100 active reviews in memory and accepts up to ten replies per review. It uses no database or third-party inference keys.
+Run npm ci --ignore-scripts, npm run typecheck, npm test, node round3-test.mjs and npm run build. Run node round3.cjs with Chrome installed and port 8791 available. The browser test uses a temporary local relay. The public frontend must match CLIENT_ORIGIN in relay.mjs and the relay URL in secure.ts and build.mjs. Run node relay.mjs on a free Node service. The relay accepts up to 100 active reviews and ten replies per review. Without configuration it uses temporary memory. For persistent encrypted reviews apply review32.sql once in a dedicated Supabase project, provision the single br_private.settings token_hash as the SHA-256 digest of a randomly generated high-entropy relay secret, and set REVIEW_ACCESS (that secret), REVIEW_DB_URL (project URL) and REVIEW_PUBLISHABLE (publishable key) on the relay only. Never commit credentials. Check /health and test a review end to end.
 
 The synthetic development set contains 240 requests, including 12 dollar-symbol cases where the engine requests a currency code and the fixture expects confirmation. The additional targeted checks are synthetic too. No independent client data was included. See TOOLS.md for development assistance and third-party tools. Original code is under MIT.

@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import { analyze, compose, ranked, score, itemKey } from "./engine.ts";
+const s="Build a website. Budget INR 50000.\n\nCorrection: budget INR 75000.";
+const a=analyze(s), [first,second]=a.filter(x=>x.k==="Budget");
+assert.equal(first.status,"Conflict");
+assert.equal(second.status,"Conflict");
+const answers={[itemKey(first)]:"Superseded"};
+const pending=ranked(a,answers,[4,3,2]).find(x=>x.k==="Budget");
+assert(pending.text.includes("75000")&&!pending.text.includes("50000"));
+const settled=()=>{const t=score(a,answers,"Website");return t.settled[t.keys.indexOf("Budget")]};
+assert.equal(settled(),false);
+answers[itemKey(second)]="Current cap";
+assert.equal(settled(),true);
+const result=compose(s,a,answers);
+assert(result.brief.includes("Current cap")&&result.brief.includes("Superseded"));
+assert(!result.lines.join("").includes("Current cap"));
+assert(!ranked(a,answers,[4,3,2]).some(x=>x.k==="Budget"));
+console.log("Independent decisions, correction detection and draft separation passed");

@@ -1,6 +1,6 @@
 {
   "name": "briefready",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Browser-based project brief review with exact-source evidence and interactive clarification",
   "scripts": {
     "test": "node test.mjs && node gate.mjs && node context.mjs && node release-test.mjs && node aero-test.mjs && node evaluate.mjs",
