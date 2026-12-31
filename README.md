@@ -2,6 +2,12 @@
 
 [Open the workspace](https://briefready-wcu5.onrender.com/). Use **New request** to start privately. No account is required. The local profile icon and the optional Cloud account have separate storage.
 
+## Open the release
+
+In the complete ZIP, extract the folder and open **index.html** for local reviews. The source-only archive requires the build below. Google sign-in, email, live collaboration and share links require the hosted service. The standalone app links to the official online workspace without transferring local projects.
+
+On the [account screen](https://briefready-wcu5.onrender.com/?account=1), choose Continue with Google. Under Account checks, Send test email sends only to your verified address. The provider accepting a message is separate from delivery. For instructions on moving between local and online workspaces, see Recovery. Never include credentials, an account session, personal files or project backups in a release.
+
 ## Getting started
 
 1. Install Node 24 and Chrome. Run `npm ci --ignore-scripts`, `npm run typecheck`, `npm test` and `npm run build`. Open index.html for the standalone app.

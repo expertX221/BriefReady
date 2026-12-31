@@ -219,7 +219,7 @@ function App() {
     [type, T] = use<string>(recovered?.type ?? "Auto"),
     [pick, Pick] = use(0),
     [search, Search] = use("");
-  const [hub,HubTab]=use(location.hash.startsWith("#notes=")?"Live notes":/[?&](account|code|recover)=/.test(location.search)?"Cloud":"")
+  const [hub,HubTab]=use(location.hash.startsWith("#notes=")||new URLSearchParams(location.search).has("notes")?"Live notes":/[?&](account|code|recover)=/.test(location.search)?"Cloud":"")
   const [desk, DeskTab] = use(""),
     [lost, Lost] = use(false),
     [long, Long] = use(false);

@@ -92,7 +92,13 @@ export function Hub({tab,setTab,p,a,open,update,restore,start,resolve,go,brief,q
  <div className="top4"><strong>BriefReady 4.0 / {p.name}</strong><button onClick={close}>Close centre ×</button></div>
  {tab!=="Present"&&<div className="brControls">{cards}</div>}
  <React.Suspense fallback={<p>Loading tools…</p>}>
- {(init||tab==="Cloud")&&<Cloud tab={tab} p={p} restore={restore} alert={N} sessionChange={T} close={close}/>}
+ {location.protocol==="file:"&&["Cloud","Live notes"].includes(tab)&&
+ <section className="panel4">
+ <h2>{tab==="Cloud"?"Sign in online":"Collaborate online"}</h2>
+ <p>This tool needs a secure web address. The online workspace opens in a new tab. Your current project stays here unless you export it and load it there.</p>
+ <a className="primary" target="_blank" rel="noopener noreferrer" href={"https://briefready-wcu5.onrender.com/"+(tab==="Cloud"?"?account=1":"?notes=1")}>Open online workspace ↗</a>
+ </section>}
+ {location.protocol!=="file:"&&(init||tab==="Cloud")&&<Cloud tab={tab} p={p} restore={restore} alert={N} sessionChange={T} close={close}/>}
  {tab==="Portfolio"&&<Board {...{p,update,restore,start}} close={()=>{auto.stop();close()}}/>}
  {tab==="Graph"&&<Graph {...{p,a,update}} resolve={(k:string)=>{close();resolve(k)}}/>}
  {tab==="Timeline"&&<><h2>Milestones</h2><p>Planning dates stay separate from the original request.</p>
@@ -121,7 +127,7 @@ export function Hub({tab,setTab,p,a,open,update,restore,start,resolve,go,brief,q
  <button onClick={()=>{close();share()}}>Review responses</button>
  {token&&<label><input type="checkbox" checked={email} onChange={e=>Notify(e.target.checked)}/> Email my account on new replies while this workspace is open</label>}
  <h3>Due within seven days or overdue</h3>{due.map(m=><button key={m.id} onClick={()=>setTab("Timeline")}>{m.date} · {m.title}</button>)}</>}
- {tab==="Live notes"&&<Room/>}
+ {location.protocol!=="file:"&&tab==="Live notes"&&<Room/>}
  {tab==="Studio"&&<><h2>Document studio</h2><label>Document<select value={doc} onChange={e=>Doc(e.target.value)}>{Object.keys(output).map(x=><option key={x}>{x}</option>)}</select></label>
  <pre>{body}</pre><button onClick={()=>word(body).catch(()=>Note("Export failed"))}>Export Word</button><button onClick={()=>save(body,doc+".txt")}>Save text</button><button onClick={()=>setTab("Present")}>Present document</button><p>{note}</p></>}
  {tab==="Present"&&<><button onClick={()=>ref.current?.requestFullscreen().catch(()=>Note("Fullscreen unavailable"))}>Fullscreen</button><pre className="slide4">{body}</pre><button onClick={()=>setTab("Studio")}>Choose document</button></>}
