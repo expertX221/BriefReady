@@ -1,4 +1,27 @@
-# BriefReady 3.2
+# BriefReady 4.0
+
+[Open the workspace](https://briefready-wcu5.onrender.com/). Use **New request** to start privately. No account is required. The local profile icon and the optional Cloud account have separate storage.
+
+## Getting started
+
+1. Install Node 24 and Chrome. Run `npm ci --ignore-scripts`, `npm run typecheck`, `npm test` and `npm run build`. Open index.html for the standalone app.
+2. For hosting use `node build.mjs --hosted` to generate public/index.html and its assets. Render selects this mode through its RENDER environment flag. Serve public at the domain root. The first online visit registers a service worker on HTTPS. Revisit once online to cache tools as you use them. Optional resources require connectivity until cached. Never put keys or client documents into public.
+3. Use **Projects & tools** or Ctrl/Cmd K to open the project centre. Portfolio saves encrypted snapshots with a passphrase. Unlock with the same passphrase to search across clients, wording and decisions. Drag snapshots or change the stage using the select control. Autosave copies are managed in Recovery.
+4. Open **Graph** to connect a prerequisite to a dependent category. **Timeline** tracks planned milestones. **Decisions** tracks workflow separately from source evidence. Coverage counts characters inside detected spans, including background information. **Planning** uses your own hours and rate. **Studio** creates document exports and presentation views.
+5. **Live notes** shares an encrypted, temporary Yjs document over Supabase Realtime. Anyone holding the full link can edit. Stay in the panel and copy notes before leaving. The room is separate from requirements and does not authorize changes. This feature is for short conversations.
+6. Use **Share** for time-limited review. The optional heading and preview are visible to recipients. A review records the exact lines, responses and self-reported name. A link does not prove identity. Revoke links before removing your account.
+
+## Optional cloud deployment
+
+Use a dedicated Supabase project. Apply workspace40.sql once after configuring Auth and Storage. Change the public URL and publishable key in cloud4.tsx and room4.tsx and the CSP domains in build.mjs for a fork. The public key identifies the app and grants no owner privileges. Private rows use RLS. Never ship a service-role key. Set Site URL to the deployed origin, allow the account and recovery redirects, and configure the Google OAuth provider if desired. Google is only shown when Supabase reports it enabled.
+
+Cloud saves are explicit. Store a separate passphrase securely. Encrypted projects exclude live link credentials and include collected replies. Open a copy or save a new project before turning on session auto-backup. Keep the workspace open while it saves. Other devices receive a refresh prompt. Stale writes fail and require manual reconciliation. Five earlier versions are retained. Files (up to 4 MB before encryption) must be removed before account deletion. Account deletion removes the account, cloud projects, snapshots and cloud activity. Local copies, received files and separately created review links have their own deletion controls.
+
+Set RESEND_API_KEY and BR_FROM on the relay only for opt-in emails to the signed-in account. The Inbox polls for replies while open in the foreground. It does not run a 24-hour server notification job. Health shows relay and database status. Browser errors are counted locally without uploading text. No external telemetry SDK is required.
+
+## Verification
+
+Use `node release40.cjs` with a built public directory or add --live after deployment. This exercises the portfolio, graph, scheduling, decisions, presentation, account UI and local privacy. A real provider account is required to test OAuth and mail delivery. Tests are synthetic. They do not establish independent real-world accuracy.
 
 ## Working with a client
 

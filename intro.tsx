@@ -12,7 +12,7 @@ import {
   ScanLine,
   MousePointer2,
 } from "lucide-react";
-import { Scene } from "./scene";
+import { Scene } from "./defer";
 export function Logo() {
   return (
     <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
@@ -80,7 +80,7 @@ export function Intro({ enter }: { enter: (how: number) => void }) {
               BriefReady
             </strong>
           </button>
-          <button onClick={jump}>How it works</button>
+          <button onClick={jump}>How it works</button><button className="login4" onClick={()=>enter(4)}>Sign in</button>
           <button className="entry" onClick={() => enter(0)}>
             Main workspace <ArrowUpRight />
           </button>

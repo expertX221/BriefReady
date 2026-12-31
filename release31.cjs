@@ -16,7 +16,7 @@ const { chromium } = require("playwright-core"),
     p.on("pageerror", (e) => err.push(String(e)));
     p.on("dialog", (d) => d.accept());
     await p.goto(url + "#empty", { timeout: 150000 });
-    assert.match(await p.title(), /3\.[12]/);
+    assert.match(await p.title(),/4\.0/);
     const click = (t) =>
       p.getByRole("button", { name: t, exact: true }).first().click();
     await p

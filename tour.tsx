@@ -28,7 +28,7 @@ const steps = [
     ".ring",
     "Overview",
     "Read the readiness score",
-    "This score tracks settled decisions, not accuracy. Check the open count before quoting. Use the topic menu to jump to any part of the tour.",
+    "This score tracks settled decisions, not accuracy. Check the open count before quoting. Open Projects & tools for your encrypted portfolio, timeline, notifications and dependency graph.",
     Compass,
   ],
   [
@@ -164,7 +164,7 @@ const steps = [
     ".profileBtn",
     "Local profiles",
     "Save before closing the tab",
-    "Sign in or create a local profile to save a snapshot under My briefs. Profiles stay in this browser. For a portable copy use History → Save project. Finish returns to your starting tab. Replay tutorial is in the menu.",
+    "Local profiles stay in this browser. Cloud sign in opens your separate online account. Save an encrypted cloud copy with a vault passphrase or use History → Save project. Finish returns to your starting tab. Replay tutorial is in the menu.",
     UserRound,
   ],
 ] as const;

@@ -105,7 +105,7 @@ const { chromium } = require("playwright-core"),
     await q.locator("select").first().selectOption("Approve");
     await q.locator("select").last().selectOption("Answer");
     await q.locator("textarea").last().fill("Confirmed by client");
-    await q.locator("input").fill("Test Reviewer");
+    await q.locator("input[name=name]").fill("Test Reviewer");
     await q.getByText("Send response").click();
     await q.getByText(/Response sent/).waitFor();
     await click("Check responses");

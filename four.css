@@ -1,0 +1,39 @@
+.app.night .brbar>button:nth-child(n){background:#102f3d!important;color:#fff!important;transition:none!important;filter:none!important;opacity:1!important}
+.app.night .brbar>button:nth-child(n):hover,.app.night .brbar>button.brnext{background:#075348!important}
+.hubLaunch{width:94%;max-width:1300px;margin:14px auto 0;padding:8px;border:1px solid var(--line);border-left:4px solid var(--brAccent);border-radius:16px;background:var(--card)}
+.hubLaunch button,.hub4 button,.login4{cursor:pointer;min-height:38px;border:1px solid var(--line,#749493);border-radius:10px;font:600 14px/1.35 DM,system-ui;padding:9px 13px;color:var(--text,#133f3d);background:var(--card,#fff)}
+.hubLaunch button.hubPrimary,.hub4 button.primary,.hub4 button[aria-pressed=true],.hub4 button:hover,.hubLaunch button:hover{color:#fff;background:#075d53}
+.hub4{width:min(1120px,96vw);height:min(860px,92dvh);max-width:96vw;max-height:96dvh;background:var(--bg,#fafafa);color:var(--text,#153434);padding:clamp(14px,2.6vw,36px);border-radius:24px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-top:5px solid var(--brAccent);overflow-wrap:anywhere}
+.hub4[open]{display:block;animation:rise4 .25s ease-out}
+.hub4::backdrop{background:#031c25ac;backdrop-filter:blur(8px)}
+.hub4 h2,.hub4 h3{margin:22px 0 12px;letter-spacing:-.025em}
+.hub4 p{margin:12px 0;line-height:1.55}
+.hub4 button:not(.react-flow__controls-button){margin:3px 4px 3px 0}
+.hub4 label{display:block;font-size:14px;font-weight:600;margin:14px 0}
+.hub4 input:not([type=checkbox]),.hub4 textarea,.hub4 select{display:block;width:100%;min-width:0;margin:7px 0;min-height:44px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.hub4 input[type=checkbox]{width:auto;min-height:auto}
+.hub4 .cloud4 form{max-width:480px;margin:20px auto}
+.hub4 button:disabled{opacity:.54;cursor:default}
+.hub4 .brControls{gap:4px}
+.hub4 .brControls button{font-size:13px}
+.hub4 details{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:14px}
+.hub4 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);padding:20px;border-radius:14px;font:16px/1.7 DM,system-ui}
+.hub4 .slide4{font-size:clamp(20px,2.5vw,36px)}
+.top4{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);margin-bottom:16px}
+.top4 strong{font-size:19px}
+.grid4,.lanes4{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.lanes4{grid-template-columns:repeat(5,minmax(0,1fr))}
+.lanes4>section,.panel4{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:10px 0;min-width:0}
+.lanes4>section{background:#7591a216;border-top:3px solid var(--brAccent)}
+.lanes4 .panel4{padding:10px;cursor:grab}
+.lanes4 progress{width:100%;accent-color:var(--brAccent)}
+.graph4{height:clamp(320px,54vh,650px);background:#eaf5f5;border-radius:16px;overflow:hidden}
+.hub4 .react-flow__controls-button{color:#153434;background:white;border:1px solid #b9cbd0;min-height:30px;min-width:30px;padding:6px}
+.hub4 .react-flow__handle{width:12px;height:12px}
+.hub4 .react-flow__node{min-height:60px}
+@keyframes rise4{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:940px){.lanes4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.lanes4{grid-template-columns:1fr}.hubLaunch{display:grid;grid-template-columns:1fr 1fr}.hubLaunch button{font-size:12px;padding:7px 4px}.hub4 .brControls button{padding:8px 6px;font-size:12px}.mast .login4{display:none}}
+@media(prefers-reduced-motion:reduce){.hub4[open]{animation:none}}
+.app:not(.night) .brbar button:not(.brnext){color:#11393b!important;background:#f1f8fa!important;transition:none!important;opacity:1!important;filter:none!important}
+.app:not(.night) .brbar button:hover,.app:not(.night) .brbar button.brnext{color:white!important;background:#075348!important;transition:none!important}

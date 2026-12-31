@@ -1,11 +1,10 @@
-import { Document, Packer, Paragraph, HeadingLevel } from "docx";
-import { createWorker } from "tesseract.js";
-import * as pdf from "pdfjs-dist";
-import * as pdfWorker from "pdfjs-dist/build/pdf.worker.mjs";
-import mammoth from "mammoth";
-import { env, pipeline } from "@huggingface/transformers";
-declare const OCR: string, WASM: string, ORT: string;
-(globalThis as any).pdfjsWorker = pdfWorker;
+declare const OCR:string,WASM:string,ORT:string,MODEL_WORKER:string;
+async function resource(name:string,inline:string) {
+ if(inline)return inline;
+ const response=await fetch("/assets/"+name+".txt");
+ if(!response.ok)throw Error("Could not load "+name+". Reconnect and retry.");
+ return response.text()
+}
 export function save(data: Blob | string, name: string) {
   let a = document.createElement("a");
   a.href = URL.createObjectURL(
@@ -22,6 +21,7 @@ export function save(data: Blob | string, name: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 15000);
 }
 export async function word(s: string) {
+ const {Document,Packer,Paragraph,HeadingLevel}=await import("docx");
   save(
     await Packer.toBlob(
       new Document({
@@ -50,15 +50,16 @@ async function model(
   name: string,
   progress: (s: string) => void,
 ) {
+  const [{env,pipeline},wasmText,ort]=await Promise.all([import("@huggingface/transformers"),resource("wasm",WASM),resource("ort",ORT)]);
   env.allowLocalModels = false;
   const wasm = env.backends.onnx.wasm!;
   if (!models[task]) {
     wasm.numThreads = 1;
     wasm.proxy = false;
     wasm.wasmPaths = {
-      mjs: blob(ORT),
+      mjs: blob(ort),
       wasm: URL.createObjectURL(
-        new Blob([Uint8Array.from(atob(WASM), (c) => c.charCodeAt(0))], {
+        new Blob([Uint8Array.from(atob(wasmText), (c) => c.charCodeAt(0))], {
           type: "application/wasm",
         }),
       ),
@@ -78,6 +79,8 @@ export async function read(
 ): Promise<string> {
   if (f.size > 40000000) throw Error("Choose a file under 40 MB.");
   if (/\.pdf$/i.test(f.name)) {
+    const [pdf,worker]=await Promise.all([import("pdfjs-dist"),import("pdfjs-dist/build/pdf.worker.mjs")]);
+    (globalThis as any).pdfjsWorker=worker;
     let doc = await pdf.getDocument({
       data: new Uint8Array(await f.arrayBuffer()),
       isEvalSupported: false,
@@ -120,10 +123,11 @@ export async function read(
   }
   if (/\.docx$/i.test(f.name))
     return (
-      await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })
+      await (await import("mammoth")).default.extractRawText({ arrayBuffer: await f.arrayBuffer() })
     ).value;
   if (f.type.startsWith("image/")) {
-    let path = blob(OCR);
+    const {createWorker}=await import("tesseract.js");
+    let path = blob(await resource("ocr",OCR));
     try {
       let worker = await createWorker("eng", 1, {
         workerPath: path,
@@ -186,25 +190,26 @@ export function questionnaire(
   );
 }
 
-declare const MODEL_WORKER: string;
+
 let worker: Worker | null = null,
   running = false;
-function run<T>(
+async function run<T>(
   task: string,
   text: string,
   progress: (s: string) => void,
 ): Promise<T> {
-  return new Promise((resolve, reject) => {
+  const [payload,wasmText,ort]=worker?["","",""]:await Promise.all([resource("model",MODEL_WORKER),resource("wasm",WASM),resource("ort",ORT)]);
+  return new Promise<T>((resolve, reject) => {
     if (running) return reject(Error("Local model busy"));
     if (!worker)
       worker = new Worker(
         blob(
           "const WASM=" +
-            JSON.stringify(WASM) +
+            JSON.stringify(wasmText) +
             ",ORT=" +
-            JSON.stringify(ORT) +
+            JSON.stringify(ort) +
             ";" +
-            MODEL_WORKER,
+            payload,
         ),
       );
     running = true;

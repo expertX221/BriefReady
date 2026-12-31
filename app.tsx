@@ -1,7 +1,7 @@
 import { Arrange, Board, Tiles, Insights } from "./board";
 import { StudioCards } from "./studio";
 import { Spectrum } from "./visual";
-import { Scene } from "./scene";
+import { Scene } from "./defer";
 import { Intro, Logo } from "./intro";
 import { Listen } from "./voice";
 import { motion, MotionConfig } from "framer-motion";
@@ -139,6 +139,7 @@ const initial = (s = sample, name = "UrbanThread", type = detect(s)) => ({
   name,
   type,
   id: crypto.randomUUID() as string,
+  client:"",lane:"Intake",plan:[] as {id:string,title:string,date:string,dep:string,done:boolean}[],stages:{} as Answers,positions:{} as Record<string,{x:number,y:number}>,profile:{} as {photo?:string,accent?:string},
   links: [] as string[],
   answers: {} as Answers,
   over: {} as Answers,
@@ -155,6 +156,7 @@ const initial = (s = sample, name = "UrbanThread", type = detect(s)) => ({
   notes: "",
 });
 type Project = ReturnType<typeof initial>;
+import {Hub,tools4} from "./hub4";
 import { Desk, Portal } from "./review";
 import { recover } from "./secure";
 const recovered = recover();
@@ -182,7 +184,7 @@ function App() {
   const [tour, TourOpen] = use(false),
     [home, Home] = use(
       () =>
-        !recovered &&
+        !recovered && !location.search &&
         (location.hash === "#home" || (!location.hash && firstVisit())),
     ),
     [still, Still] = use(
@@ -217,6 +219,7 @@ function App() {
     [type, T] = use<string>(recovered?.type ?? "Auto"),
     [pick, Pick] = use(0),
     [search, Search] = use("");
+  const [hub,HubTab]=use(location.hash.startsWith("#notes=")?"Live notes":/[?&](account|code|recover)=/.test(location.search)?"Cloud":"")
   const [desk, DeskTab] = use(""),
     [lost, Lost] = use(false),
     [long, Long] = use(false);
@@ -289,7 +292,7 @@ function App() {
       ...p,
       ...(v.id
         ? {
-            session: undefined,
+            plan:[],client:"",lane:"Intake",stages:{},positions:{},profile:{},session: undefined,
             approvedHours: undefined,
             baseline: undefined,
             proposal: undefined,
@@ -366,6 +369,11 @@ function App() {
         Object.values(obj).every(test);
       if (
         (v.links!=null && (!Array.isArray(v.links)||!v.links.every(str))) ||
+        (v.client!==undefined&&!str(v.client))||(v.lane!==undefined&&!str(v.lane))||
+        (v.profile!==undefined&&(!valid(v.profile,(s:any)=>typeof s==="string"&&s.length<=210000)||(v.profile.photo&&!/^data:image\/(jpeg|png);base64,/.test(v.profile.photo))||(v.profile.accent&&!/^#[0-9a-f]{6}$/i.test(v.profile.accent))))||
+        (v.stages!==undefined&&!valid(v.stages,str))||
+        (v.positions!==undefined&&!valid(v.positions,(z:any)=>z&&Number.isFinite(z.x)&&Number.isFinite(z.y)))||
+        (v.plan!==undefined&&(!Array.isArray(v.plan)||!v.plan.every((m:any)=>m&&str(m.id)&&str(m.title)&&str(m.date)&&str(m.dep)&&typeof m.done==="boolean")))||
         !valid(v.answers, str) ||
         !valid(v.edits, str) ||
         !valid(v.over, (x) => ["Confirmed", "Unclear"].includes(x)) ||
@@ -705,11 +713,22 @@ function App() {
   function share() {
     DeskTab("Share");
   }
-  async function upload(files: File[]) {
+  const jobs=React.useRef(Promise.resolve());
+  function upload(files:File[]){
+    const id=p.id
+    jobs.current=jobs.current.then(async()=>{if(currentID.current===id)await processFiles(files,id)}).catch(()=>note("Import failed. Try a smaller file."))
+    return jobs.current
+  }
+  async function processFiles(files: File[],id:string) {
     Busy("Reading files…");
     try {
       let texts = [];
-      for (let f of files) texts.push(await read(f, Busy));
+      for (const [i,f] of files.entries()){
+        if(currentID.current!==id)return
+        Busy("File "+(i+1)+" of "+files.length)
+        texts.push(await read(f, Busy))
+      }
+      if(currentID.current!==id)return
       let text = texts.join("\n\n").trim();
       if (!text)
         throw Error("No readable text. Try a clearer scan or paste the text.");
@@ -867,6 +886,7 @@ function App() {
         enter={(how) => {
           Home(false);
           window.scrollTo(0, 0);
+          if(how===4)HubTab("Cloud");
           if (how === 1) start();
           else go(how >= 10 ? how - 10 : 0);
           TourOpen(how === 2);
@@ -874,7 +894,7 @@ function App() {
       />
     );
   return (
-    <div className={dark ? "app night" : "app"}>
+    <div className={dark ? "app night" : "app"} style={{"--brAccent":p.profile?.accent||"#16867a"} as React.CSSProperties}>
       {desk && (
         <Desk
           key={p.id}
@@ -994,6 +1014,7 @@ function App() {
           >
             <Menu />
           </button>
+          {p.profile?.photo&&<img width="32" height="32" alt="" style={{borderRadius:"50%"}} src={p.profile.photo}/>}
           <strong>{p.name}</strong>
           <ChevronRight />
           <span>{tabs[page]}</span>
@@ -1048,6 +1069,7 @@ function App() {
             </button>
           </div>
         </header>
+        <Hub {...{p,a,update,restore,start,resolve,go,brief,qs,estimate,checklist,share,auto,open}} tab={hub} setTab={HubTab}/>
         <div className="brbar">
           {page === 0 && (
             <button
@@ -2295,6 +2317,7 @@ function App() {
             }}
           />
           <div className="actions">
+            {tools4.map(t=><button hidden={!t.toLowerCase().includes(query.trim().toLowerCase())} key={t} onClick={()=>{Palette(false);HubTab(t)}}>{t}</button>)}
             {tabs.map((t, i) => (
               <button
                 hidden={!t.toLowerCase().includes(query.trim().toLowerCase())}
@@ -2375,6 +2398,9 @@ function App() {
     </div>
   );
 }
+const errors:string[]=[];(window as any).brErrors=errors;
+for(const type of ["error","unhandledrejection"])window.addEventListener(type,()=>{errors.unshift(new Date().toLocaleTimeString()+" · "+type);errors.splice(20)})
+if(location.protocol==="https:"&&"serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>errors.push("Offline cache unavailable"));
 createRoot(document.getElementById("root")!).render(
   <MotionConfig reducedMotion="user">
     {location.hash.startsWith("#review=") ? <Portal /> : <App />}

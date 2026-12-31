@@ -379,6 +379,7 @@ export function analyze(s: string, type = detect(s), today = localDay()) {
                 : "Direct wording";
         if (
           k === "Budget" &&
+          !(/\bmanagement has now approved\s*$/i.test(pre)&&/\boriginally planned\b/i.test(s.slice(Math.max(0,base-95),base))&&!tail.trim()) &&
           !/budget|ceiling|spend|cap|cost|price|pay|बजट|பட்ஜெட்|బడ్జెట్/i.test(t)
         ) {
           soft = true;
@@ -613,6 +614,16 @@ export function analyze(s: string, type = detect(s), today = localDay()) {
       i = r.index! + r[0].lastIndexOf(r[1]);
     if (!a.some((x) => x.start === i || (x.start <= i && x.end > i)))
       add("Budget", q, i, "Unclear", "AMT", "Currency needs confirmation");
+  }
+  // Keep background amounts out of the project cap and preserve the original span.
+  for(const x of a){
+    if(!["Budget","Context"].includes(x.k)||!/(?:₹|[$£€]|INR|USD|EUR|GBP)/i.test(x.q))continue
+    const prefix=s.slice(Math.max(0,x.start-110),x.start).split(/[.!?;\n]|\bbut\b/i).pop()||""
+    const tail=s.slice(x.end,x.end+55).split(/[.!?;\n,]/)[0]
+    const role=/\b(?:previous|former|last) (?:developer|agency|vendor|contractor)\b.*(?:quot|charg|bill)/i.test(prefix)?"Previous supplier quotation":
+      /\b(?:originally planned|initially planned|initial budget was|previous budget was)\b/i.test(prefix)?"Earlier plan. Check whether it still applies":
+      /\b(?:hosting|maintenance|subscription|photography)\b/i.test(prefix)&&/\b(?:separately|annually|monthly|per year|per month)\b/i.test(prefix+" "+tail)?"Separate or recurring cost. Verify billing terms":"";
+    if(role){x.k="Context";x.status="Unknown";x.reason=role;x.risk=""}
   }
   regional(s,a);
   const contextual = refine(s, a);

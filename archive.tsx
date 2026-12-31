@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { seal, unseal } from "./secure";
 type Record31 = { id: string; at: number; body: string };
-async function store(
+export async function store(
   action: "put" | "list" | "delete",
   record?: Record31,
 ): Promise<Record31[]> {

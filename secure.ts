@@ -55,11 +55,15 @@ export async function api(
   owner?: string,
   remove = false,
 ) {
-  const r = await fetch(relay + "/" + path, {
+  let r = await fetch(relay + "/" + path, {
     method: remove ? "DELETE" : data ? "POST" : "GET",
     headers: owner ? { Authorization: "Bearer " + owner } : {},
     body: data ? JSON.stringify(data) : undefined,
   });
+  if(!data&&!remove&&[502,503,504].includes(r.status)){
+    await new Promise(resolve=>setTimeout(resolve,4000));
+    r=await fetch(relay+"/"+path,{headers:owner?{Authorization:"Bearer "+owner}:{}})
+  }
   if (!r.ok)
     throw Error(
       r.status === 410

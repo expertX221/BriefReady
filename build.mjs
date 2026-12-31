@@ -14,7 +14,9 @@ const ocr =
   '"),c=>c.charCodeAt(0)));\n' +
   file("tesseract.js/dist/worker.min.js");
 const base = "@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.";
-let js = (
+const hosted=!!process.env.RENDER || process.argv.includes("--hosted");
+fs.mkdirSync("public/assets",{recursive:true});
+let js = hosted?"":(
   await build({
     entryPoints: ["app.tsx"],
     bundle: true,
@@ -30,7 +32,7 @@ const css = fs
   .concat(
     fs.readFileSync("cinema.css", "utf8"),
     fs.readFileSync("panels.css", "utf8"),
-    fs.readFileSync("review.css", "utf8"),
+    fs.readFileSync("review.css", "utf8"),fs.readFileSync("four.css","utf8"),fs.readFileSync("node_modules/@xyflow/react/dist/style.css","utf8"),
   )
   .replace(
     "DISPLAY64",
@@ -54,7 +56,7 @@ const css = fs
     ),
   );
 const policy =
-  "default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; worker-src blob:; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; connect-src https://briefready-relay.onrender.com blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; base-uri 'none'";
+  "default-src 'none'; manifest-src 'self'; img-src 'self' data: blob:; style-src 'unsafe-inline'; font-src data:; worker-src 'self' blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; connect-src 'self' https://yielqevmdlscovsnpdup.supabase.co wss://yielqevmdlscovsnpdup.supabase.co https://briefready-relay.onrender.com blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; base-uri 'none';";
 const worker = (
   await build({
     entryPoints: ["model-worker.ts"],
@@ -65,6 +67,11 @@ const worker = (
     logLevel: "error",
   })
 ).outputFiles[0].text;
+if(hosted){
+ for(const [name,s] of Object.entries({model:worker,wasm:file(base+"wasm","base64"),ort:file(base+"mjs"),ocr}))fs.writeFileSync("public/assets/"+name+".txt",s);
+ await build({entryPoints:["app.tsx"],bundle:true,minify:true,splitting:true,format:"esm",outdir:"public/assets",target:"chrome125",chunkNames:"chunk-[hash]",define:{"process.env.NODE_ENV":'"production"',global:"globalThis",WASM:'""',ORT:'""',OCR:'""',MODEL_WORKER:'""'}});
+ for(const f of ["manifest.webmanifest","sw.js","icon.svg"])fs.copyFileSync(f,"public/"+f)
+}
 const code =
   "const MODEL_WORKER=" +
   JSON.stringify(worker) +
@@ -76,18 +83,19 @@ const code =
   JSON.stringify(file(base + "mjs")) +
   ";" +
   js;
+const pagePath=hosted&&!process.env.RENDER?"public/index.html":"index.html";
 fs.writeFileSync(
-  "index.html",
-  '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' +
+  pagePath,
+  '<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' +
     policy +
-    '"><title>BriefReady 3.2 • Project workspace</title><style>' +
+    '"><title>BriefReady 4.0 • Project workspace</title><style>' +
     css +
-    '</style><body><div id="root"></div><script>' +
+    '</style><body><div id="root"></div>' + (hosted?'<link rel="icon" href="/icon.svg"><link rel="manifest" href="/manifest.webmanifest"><script type="module" src="/assets/app.js"></script></body></html>':'<script>' +
     code.replace(/<\/script/gi, "<\\/script") +
-    "</script></body></html>",
+    "</script></body></html>"),
 );
 fs.appendFileSync(
-  "index.html",
+  pagePath,
   "\n<!--\n" +
     (
       fs.readFileSync("LICENSE", "utf8") +

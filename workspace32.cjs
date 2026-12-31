@@ -10,7 +10,7 @@ for (const width of [390,1440]){
  p.setDefaultTimeout(22000);
  await p.addInitScript(()=>sessionStorage.setItem("br.tour.24","done"));
  await p.goto((process.argv.includes("--live")?"https://briefready-wcu5.onrender.com/":require("url").pathToFileURL(process.cwd()+"/index.html").href)+"#empty",{timeout:150000});
- assert.match(await p.title(),/3\.2/);
+ assert.match(await p.title(),/4\.0/);
  const click=name=>p.getByRole("button",{name,exact:true}).first().click();
  await p.fill("textarea.input","Build a website. Budget INR 50000.");
  await click("Analyse request");

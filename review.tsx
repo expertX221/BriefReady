@@ -1,9 +1,10 @@
 import { Archive } from "./archive";
 import React, { useState as state, useEffect } from "react";
-import { api, seal, unseal, random } from "./secure";
+import { api, seal, unseal, random,b64 } from "./secure";
 import { save } from "./io";
 import { context, difference, impact, workingDate } from "./impact";
-type Reply = { name: string; rows: { decision: string; comment: string }[] };
+const safeImage=(s:unknown):s is string=>typeof s==="string"&&s.length<49000&&/^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(s)
+type Reply = { reference?:string; name: string; rows: { decision: string; comment: string }[] };
 type Link = {
   id: string;
   owner: string;
@@ -17,6 +18,7 @@ const clean = (s: string) =>
     .replace(/https?:\/\/\S+/g, "[link]")
     .replace(/\+?\d[\d ()-]{8,}\d/g, "[phone]");
 export function Portal() {
+  const [heading,Heading]=state(""),[count,Count]=state(0);
   const [receipt, receiptSet] = state("");
   const [id, key] = location.hash.slice(8).split(".");
   if (!/^[a-f0-9]{48}$/.test(id) || !key) return <p>Invalid review link.</p>;
@@ -26,7 +28,9 @@ export function Portal() {
   useEffect(() => {
     (async () => {
       const r = await api(id);
-      const data = await unseal(r.box, key);
+      const decoded=await unseal(r.box,key);
+      const data=Array.isArray(decoded)?decoded:decoded.lines;
+      if(typeof decoded.title==="string")Heading(decoded.title.slice(0,150));
       if (
         !Array.isArray(data) ||
         !data.every((x) => typeof x === "string") ||
@@ -45,14 +49,19 @@ export function Portal() {
     <div className="app">
       <div className="brclient">
         <b>BriefReady / Client review</b>
-        <h1>Review the project scope</h1>
+        <h1>Review the project scope</h1><h2>{heading}</h2>{!!lines.length&&<><progress value={count} max={lines.length}/><p>{count} of {lines.length} decisions reviewed</p></>}
         <p role="status">{message}</p>
         {!!lines.length && (
-          <form
+          <form onChange={e=>Count(Array.from(e.currentTarget.querySelectorAll("select")).filter(x=>x.value).length)}
             onSubmit={async (e) => {
               e.preventDefault();
               const d = new FormData(e.currentTarget);
+              const file=d.get("reference");
+              if(file instanceof File&&file.size>36000){M("Please choose a reference image below 36 KB.");return}
+              const reference=file instanceof File&&file.size?"data:"+file.type+";base64,"+b64(new Uint8Array(await file.arrayBuffer())):undefined
+              if(reference&&!safeImage(reference)){M("Choose a small PNG, JPEG or WebP image.");return}
               const reply = {
+                reference,
                 name: d.get("name"),
                 rows: lines.map((_, i) => ({
                   decision: d.get("d" + i),
@@ -62,6 +71,7 @@ export function Portal() {
               try {
                 S(true);
                 const box = await seal(reply, key);
+                if(box.length>90000){M("Reply is too large. Remove the picture or shorten the comments.");S(false);return}
                 receiptSet(box);
                 await api(id, { box });
                 M("Response sent. Save a copy for your records.");
@@ -95,6 +105,7 @@ export function Portal() {
               </section>
             ))}
             <label>
+              Optional reference image (up to 36 KB)<input name="reference" type="file" accept="image/png,image/jpeg,image/webp"/></label><label>
               Your name for sign-off
               <input required maxLength={80} name="name" />
             </label>
@@ -135,6 +146,7 @@ export function Desk({
   ai,
   busy,
 }: any) {
+  const [textTitle,Title]=state("");
   const [tab, T] = state<string>(initial),
     [notice, N] = state(""),
     [password, P] = state(""),
@@ -336,7 +348,7 @@ export function Desk({
       )}
       {tab === "Share" && (
         <>
-          <h2>Choose what the client sees</h2>
+          <h2>Choose what the client sees</h2><label>Client or project heading (optional, shared)<input value={textTitle} maxLength={150} onChange={e=>Title(e.target.value)}/></label>
           <p>
             Start empty. Add sections, then edit the preview. Each line gets a
             decision (up to 60). Check names and sensitive details manually.
@@ -410,7 +422,7 @@ export function Desk({
                   const secret = random();
                   const r = await api("reviews", {
                     hours: ttl,
-                    box: await seal(lines, secret),
+                    box: await seal({lines,title:textTitle}, secret),
                   });
                   const session = { ...r, lines, secret };
                   K(session);
@@ -517,6 +529,7 @@ export function Desk({
                         throw Error("Invalid reply");
                       const responses = [
                         {
+                          reference:safeImage(v.reference)?v.reference:undefined,
                           name: v.name,
                           rows: v.rows,
                           at: Date.now(),
@@ -548,6 +561,7 @@ export function Desk({
                 {r.imported ? "Imported reply · " : ""}
                 {r.name} · {new Date(r.at).toLocaleString()}
               </h3>
+              {safeImage(r.reference)&&<img alt="Client reference" src={r.reference} style={{maxWidth:"100%",maxHeight:320}}/>}
               {r.rows.map((a: any, j: number) => (
                 <p key={j}>
                   {r.lines[j]} — <b>{a.decision}</b> {a.comment}{" "}
