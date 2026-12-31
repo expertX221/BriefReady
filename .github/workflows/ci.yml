@@ -38,3 +38,4 @@ jobs:
       - run: node build.mjs --hosted
       - run: node release40.cjs
       - run: node round3.cjs
+      - run: node mail-test.mjs

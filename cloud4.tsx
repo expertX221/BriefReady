@@ -1,6 +1,6 @@
 import React,{useEffect,useState as state} from "react"
 import {createClient} from "@supabase/supabase-js"
-import {seal,unseal,b64,bytes,relay} from "./secure"
+import {seal,unseal,b64,bytes,relay,api} from "./secure"
 import {save} from "./io"
 const url="https://yielqevmdlscovsnpdup.supabase.co",key="sb_publishable_xg3dEPzSrOtDdHHeHRO07w_9f7xWS-3"
 const client=createClient(url,key,{auth:{persistSession:true,flowType:"pkce",detectSessionInUrl:true}})
@@ -13,6 +13,26 @@ export default function Cloud({p,restore,close,tab,alert,sessionChange}:any){
  const [user,U]=state<any>(),[mode,M]=state(location.search.includes("recover")?"Change password":"Sign in"),[google,G]=state(false)
  const [email,E]=state(""),[pass,P]=state(""),[unlock,K]=state(""),[busy,B]=state(false),[msg,N]=state("")
  const [rows,R]=state<any[]>([]),[logs,L]=state<any[]>([]),[docs,D]=state<any[]>([]),[versions,V]=state<any[]>([]),[q,Q]=state(""),[selected,S]=state<any>(),[auto,A]=state(false)
+ const [mail,mailState]=state<boolean|null>(null)
+ useEffect(()=>{
+   if(tab!=="Cloud")return
+   const inspect=()=>{
+    fetch(url+"/auth/v1/settings",{headers:{apikey:key},cache:"no-store"}).then(r=>r.json()).then(s=>G(!!s.external?.google)).catch(()=>{})
+    if(user)api("health").then(h=>mailState(!!h.mail)).catch(()=>mailState(null))
+   }
+   inspect();window.addEventListener("focus",inspect)
+   return ()=>window.removeEventListener("focus",inspect)
+ },[tab,user?.id])
+ async function sendTest(){
+   const auth=check(await client.auth.getSession()).session
+   if(!auth||auth.user.id!==user.id)throw Error("Sign in again to send an email test.")
+   const response=await fetch(relay+"/test-email",{method:"POST",headers:{Authorization:"Bearer "+auth.access_token},body:"{}",signal:AbortSignal.timeout(30000)})
+   if(response.status===429)throw Error("Wait one minute before testing again.")
+   if(response.status===503)throw Error("Email delivery is not configured on the relay.")
+   if(response.status===502)throw Error("Delivery failed. Check the sender domain or try again after the service wakes up.")
+   if(!response.ok||!(await response.json()).accepted)throw Error("Check your verified account and sign in again.")
+   N("Resend accepted the test. Check your inbox and spam folder for BriefReady email test.")
+ }
  const [connected,C]=state("Connecting"),[dirty,F]=state(false)
  const epoch=React.useRef(0),lock=React.useRef(false),latest=React.useRef(p);latest.current=p
  async function run(fn:()=>Promise<any>){
@@ -25,7 +45,7 @@ export default function Cloud({p,restore,close,tab,alert,sessionChange}:any){
  if(event==="PASSWORD_RECOVERY")M("Change password")
  if(event==="SIGNED_OUT"){epoch.current++;R([]);L([]);K("");S(null);A(false);V([]);D([]);M("Sign in")}
  })
- fetch(url+"/auth/v1/settings",{headers:{apikey:key}}).then(r=>r.json()).then(s=>G(!!s.external?.google)).catch(()=>{})
+
  return ()=>data.subscription.unsubscribe()
  },[])
  async function refresh(password=unlock){
@@ -95,6 +115,10 @@ export default function Cloud({p,restore,close,tab,alert,sessionChange}:any){
  <div className="brControls"><strong>{user.email}</strong><small>{connected}</small>
  <button onClick={()=>M("Change password")}>Change password</button>
  <button onClick={()=>run(async()=>{check(await client.auth.signOut());N("Signed out. Clear the local workspace on shared devices.")})}>Sign out</button></div>
+ <section className="panel4"><strong>Account checks</strong>
+ <p>{user.app_metadata?.provider==="google"?"Google":"Email"} · {user.email_confirmed_at?"Email verified":"Verification pending"} · {mail===null?"Checking mail service":mail?"Sender configured":"Email delivery disabled"}</p>
+ <button disabled={busy||mail!==true||!user.email_confirmed_at} onClick={()=>run(sendTest)}>Send test email</button>
+ <small>Only sends to your verified account. No project data is included.</small></section>
  <p>Use a separate vault passphrase. We cannot recover it. Links and active review credentials stay local. Cloud backups include the source and retrieved responses.</p>
  <label>Vault passphrase<input type="password" autoComplete="off" value={unlock} onChange={e=>{K(e.target.value);A(false);R(rows.map(r=>({...r,project:null})));V([]);S(null);epoch.current++}}/></label>
  <div className="brControls"><button onClick={()=>run(()=>refresh())}>{dirty?"Refresh changes":"Unlock & refresh"}</button>

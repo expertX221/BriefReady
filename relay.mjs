@@ -90,15 +90,21 @@ createServer(async (req, res) => {
       if (raw.length > 96000) return send(413);
     }
     const b = raw ? JSON.parse(raw) : {};
-    if(req.url==="/notify"&&req.method==="POST"){
+    if((req.url==="/notify"||req.url==="/test-email")&&req.method==="POST"){
+      const test=req.url==="/test-email";
       if(!database||!process.env.RESEND_API_KEY||!process.env.BR_FROM)return send(503);
-      if(!/^Bearer [\w.-]+$/.test(req.headers.authorization||"")||!(/^[0-9a-f]{48}$/).test(b.review)||!Number.isSafeInteger(b.at))return send(400);
+      if(!/^Bearer [\w.-]+$/.test(req.headers.authorization||""))return send(401);
+      if(test?Object.keys(b).length!==0:(!(/^[0-9a-f]{48}$/).test(b.review)||!Number.isSafeInteger(b.at)))return send(400);
       const auth=await fetch(database+"/auth/v1/user",{headers:{apikey,Authorization:req.headers.authorization},signal:AbortSignal.timeout(7000)});
       if(!auth.ok)return send(401);
       const u=await auth.json();if(!u.email_confirmed_at||!u.email)return send(403)
-      const k="mail-"+u.id;if(rates.has(k))return send(429);rates.set(k,1);
-      const delivery=await fetch("https://api.resend.com/emails",{method:"POST",headers:{authorization:"Bearer "+process.env.RESEND_API_KEY,"content-type":"application/json","Idempotency-Key":u.id+"-"+b.review+"-"+b.at},body:JSON.stringify({from:process.env.BR_FROM,to:[u.email],subject:"BriefReady review update",text:"Open BriefReady and check Share for new review responses. "+origin}),signal:AbortSignal.timeout(10000)});
-      return send(delivery.ok?200:503)
+      const k=(test?"test-":"mail-")+u.id;if(rates.has(k))return send(429);rates.set(k,1);
+      const message=test?{
+        subject:"BriefReady email test",
+        text:"You requested a test from your BriefReady cloud account. This confirms that your inbox can receive messages from BriefReady. No project information was included."
+      }:{subject:"BriefReady review update",text:"Open BriefReady and check Share for new review responses. "+origin};
+      const delivery=await fetch("https://api.resend.com/emails",{method:"POST",headers:{authorization:"Bearer "+process.env.RESEND_API_KEY,"content-type":"application/json","Idempotency-Key":test?"test-"+u.id+"-"+Math.floor(Date.now()/60000):u.id+"-"+b.review+"-"+b.at},body:JSON.stringify({from:process.env.BR_FROM,to:[u.email],...message}),signal:AbortSignal.timeout(10000)});
+      return send(delivery.ok?200:502,{accepted:delivery.ok})
     }
     const valid =
       typeof b.box === "string" && /^[A-Za-z0-9+/=]{24,90000}$/.test(b.box);
