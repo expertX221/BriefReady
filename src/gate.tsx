@@ -13,6 +13,7 @@ function forget(){
  sessionStorage.removeItem(intent)
 }
 export default function Gate(){
+ const leaving=React.useRef(false)
  const [open,show]=useState(!!(location.hash && location.hash!=="#home")||!!location.search)
  const [user,set]=useState<{id:string,name:string,email:string}|null>(null)
  const [notice,note]=useState("")
@@ -20,19 +21,26 @@ export default function Gate(){
  const [entry,select]=useState(0)
  useEffect(()=>{
   try{for(const k of legacy){localStorage.removeItem(k);sessionStorage.removeItem(k)}}catch{}
+  function conceal(){
+   if(!owner)return
+   document.documentElement.style.visibility="hidden"
+   document.documentElement.inert=true
+   sequence++
+  }
   let sequence=0,timer:number,owner="",active=true
   function lock(message:string){
    set(null);check(false);note(message)
    if(message)show(true)
   }
   async function verify(){
+   if(leaving.current)return
    const run=++sequence
    try{
     const {data:{session},error}=await client.auth.getSession()
-    if(!active||run!==sequence)return
-    if(error||!session){lock(error?.message||"");return}
+    if(!active||leaving.current||run!==sequence)return
+    if(error||!session){if(owner)forget();lock(error?.message||"");return}
     const result=await client.auth.getUser(session.access_token)
-    if(!active||run!==sequence)return
+    if(!active||leaving.current||run!==sequence)return
     const u=result.data.user
     if(result.error||!u?.email_confirmed_at||!u.email||u.is_anonymous||u.id!==session.user.id||!session.expires_at||session.expires_at*1000<=Date.now()){
      lock("We couldn't verify your account. Confirm your email or sign in again.");return
@@ -51,25 +59,37 @@ export default function Gate(){
    }catch{if(active&&sequence===run)lock("Verification unavailable. Check your connection and try again.")}
   }
   const {data:{subscription}}=client.auth.onAuthStateChange((event,session)=>{
-   if(event==="SIGNED_OUT"){sequence++;forget();lock("");show(true);if(owner)location.replace("/?account=1");return}
+   if(event==="SIGNED_OUT"){sequence++;forget();lock(leaving.current?"Signing out…":"");show(true);if(owner&&!leaving.current)location.replace("/?account=1");return}
    if(owner&&session?.user.id!==owner)set(null)
    window.setTimeout(()=>{if(active)void verify()},0)
   })
   function refresh(){if(!document.hidden)void verify()}
+  window.addEventListener("pagehide",conceal)
   window.addEventListener("pageshow",refresh)
   document.addEventListener("visibilitychange",refresh)
-  return ()=>{active=false;subscription.unsubscribe();clearTimeout(timer);window.removeEventListener("pageshow",refresh);document.removeEventListener("visibilitychange",refresh)}
+  return ()=>{active=false;window.removeEventListener("pagehide",conceal);subscription.unsubscribe();clearTimeout(timer);window.removeEventListener("pageshow",refresh);document.removeEventListener("visibilitychange",refresh)}
  },[])
+ React.useLayoutEffect(()=>{
+  if(!checking){
+   document.documentElement.style.visibility=""
+   document.documentElement.inert=false
+  }
+ },[user,checking,notice])
  async function signOut(){
-  set(null);forget();show(true)
-  try{const {error}=await client.auth.signOut({scope:"local"});if(error)throw error}
-  catch{note("Could not finish signing out. Reconnect and retry before leaving this device.")}
+  if(leaving.current)return
+  leaving.current=true
+  set(null);forget();show(true);note("Signing out…")
+  try{const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;location.replace("/?account=1")}
+  catch{
+   leaving.current=false
+   note("Check your connection. Server sign-out could not be confirmed.")
+  }
  }
  if(user&&!recovering)return <Suspense fallback={<p role="status">Opening workspace…</p>}><Workspace key={user.id} clientUser={user} signOut={signOut} entry={entry}/></Suspense>
  if(checking)return <div className="checking5" role="status">Checking sign-in…</div>
  return <><Intro enter={how=>{select(how===4?0:how);sessionStorage.setItem(intent,String(how===4?0:how));show(true)}}/>
  {open&&<Dialog close={()=>{show(false);sessionStorage.removeItem(intent)}} title="Workspace access">
- {location.protocol==="file:"?<><h2>Sign in online</h2><p>BriefReady needs a secure connection to verify your account.</p><a href="https://briefready-wcu5.onrender.com/?account=1">Open online workspace →</a></>:<Login reset={!!user&&recovering} notice={notice}/>}
+ {location.protocol==="file:"?<><h2>Sign in online</h2><p>BriefReady needs a secure connection to verify your account.</p><a href="https://briefready-wcu5.onrender.com/?account=1">Open online workspace →</a></>:notice==="Signing out…"?<p role="status">{notice}</p>:<Login reset={!!user&&recovering} notice={notice}/>}
  </Dialog>}</>
 }
 function Login({reset,notice}:{reset:boolean,notice:string}){

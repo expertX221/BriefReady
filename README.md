@@ -51,7 +51,7 @@ node tests/properties.mjs
 npm run evaluate
 ```
 
-The [workflow](.github/workflows/ci.yml) lists the browser and regression suites. The access suite runs the production build with simulated identity responses, including rejection, successful verification, reload and logout. Run `node tests/access.cjs --live` for signed-out smoke tests. Component tests use an isolated build under ignored `qa-results/`. Never publish that folder. The local review test uses port 8791. Mail tests use stub providers.
+The [workflow](.github/workflows/ci.yml) lists the browser and regression suites. The access suite runs the production build with simulated identity responses, including rejection, successful verification, reload, Back navigation, cross-tab logout and interrupted sign-out. Run `node tests/access.cjs --live` for signed-out smoke tests. Component tests use an isolated build under ignored `qa-results/`. Never publish that folder. The local review test uses port 8791. Mail tests use stub providers.
 
 The development benchmark uses 240 synthetic requests. [Results](reports/metrics.csv) show 480 matches across 492 target decisions. Twelve currency cases differ because the rules ask which currency a bare dollar sign represents. This is a development benchmark, not independent user testing.
 

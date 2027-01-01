@@ -22,7 +22,8 @@ const server=require("node:http").createServer((req,res)=>{
  await file.close()
  }
  for(const width of [320,390,1440]){
- const page=await b.newPage({viewport:{width,height:870},reducedMotion:"reduce"})
+ const context=await b.newContext({viewport:{width,height:870},reducedMotion:"reduce"})
+ const page=await context.newPage()
  page.setDefaultTimeout(12000)
  page.on("pageerror",e=>errors.push(e.message))
  await page.addInitScript(()=>{
@@ -64,8 +65,10 @@ const server=require("node:http").createServer((req,res)=>{
  if(!live){
  const user={id:"10000000-0000-4000-8000-000000000000",aud:"authenticated",role:"authenticated",email:"demo@example.invalid",email_confirmed_at:new Date().toISOString(),user_metadata:{full_name:"QA Demo"},app_metadata:{}}
  let deny=true
- await page.route("https://*.supabase.co/**",route=>{
+ let logoutUnavailable=width===320
+ await page.context().route("https://*.supabase.co/**",route=>{
  const path=new URL(route.request().url()).pathname
+ if(path.endsWith("/logout")&&logoutUnavailable)return // keep the request pending until reload
  const token={access_token:"test.only.token",refresh_token:"mock",expires_in:3600,token_type:"bearer",user}
  const fail=path.endsWith("/user")&&deny
  return route.fulfill({status:fail?401:200,json:fail?{message:"Denied"}:path.endsWith("/user")?user:path.endsWith("/token")?token:{}})
@@ -88,16 +91,32 @@ const server=require("node:http").createServer((req,res)=>{
  await fit("dashboard")
  await page.locator('[aria-label="Open FAQ"]').click()
  await page.keyboard.press("Escape")
+ const other=await page.context().newPage()
+ await other.goto(url+"#empty")
+ await other.locator(".input").waitFor()
  await page.locator('[aria-label="Sign out"]').click()
+ if(logoutUnavailable){
+  await other.locator("dialog[open]").waitFor()
+  assert.equal(await other.locator(".app").count(),0)
+  await page.reload()
+  await blocked()
+  await dialog.getByRole("button",{name:"Continue with Google"}).waitFor()
+ }
+ await other.waitForURL("**/?account=1")
+ await other.locator("dialog[open]").waitFor()
+ assert.equal(await other.locator(".app").count(),0)
+ await other.close()
+ await blocked()
+ await page.waitForURL("**/?account=1"+(logoutUnavailable?"#empty":""))
+ await page.goBack()
  await blocked()
  await page.reload()
  await blocked()
  assert.equal(await page.evaluate(()=>sessionStorage.getItem("br.recover3")),null)
  }
- await page.close()
+ await context.close()
  }
  assert.deepEqual(errors,[])
  console.log("Workspace access passed")
  } finally{await b.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1;server.close()})
-

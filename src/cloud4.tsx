@@ -112,7 +112,7 @@ export default function Cloud({p,restore,close,tab,alert,sessionChange}:any){
  </form>:<>
  <div className="brControls"><strong>{user.email}</strong><small>{connected}</small>
  <button onClick={()=>M("Change password")}>Change password</button>
- <button onClick={()=>run(async()=>{check(await client.auth.signOut());N("Signed out. Clear the local workspace on shared devices.")})}>Sign out</button></div>
+ <button onClick={()=>run(async()=>{check(await client.auth.signOut());N("Signed out. Clear the local workspace on shared devices.")})}>Sign out everywhere</button></div>
  <section className="panel4"><strong>Account checks</strong>
  <p>{user.app_metadata?.provider==="google"?"Google":"Email"} · {user.email_confirmed_at?"Email verified":"Verification pending"} · {mail===null?"Checking mail service":mail?"Sender configured":"Email delivery disabled"}</p>
  <button disabled={busy||mail!==true||!user.email_confirmed_at} onClick={()=>run(sendTest)}>Send test email</button>
