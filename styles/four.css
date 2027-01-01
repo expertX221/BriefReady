@@ -94,3 +94,16 @@
 .accountHint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 @media(max-width:600px){.premiere .mast[data-member=true] .entry{display:inline-flex!important;margin-left:auto;padding:10px!important;white-space:nowrap}.premiere .mast[data-member=true] .login4,.premiere .mast[data-member=true] .frontBrand small{display:none!important}}
+
+/* Keep contrast stable while the rest of the interface changes theme. */
+.app .hubLaunch.brControls>button:nth-child(n){
+ color:#103842!important;background:#eff9fa!important;border-color:#9abdc0!important;
+ transition:transform .16s ease!important;opacity:1!important;filter:none!important
+}
+.app.night .hubLaunch.brControls>button:nth-child(n){
+ color:#fff!important;background:#103447!important;border-color:#406374!important
+}
+.app .hubLaunch.brControls>button:nth-child(n):is(:hover,:focus-visible,:active){
+ color:#fff!important;background:#07584d!important;border-color:#4ddac6!important
+}
+
