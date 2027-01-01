@@ -1,0 +1,24 @@
+Subject: Field kit lending pilot — can you scope the first release?
+
+Hi Sai,
+
+I'm Nisha at FieldShelf. We lend recording equipment to community radio groups across three districts. At the moment our coordinators take requests on WhatsApp and copy them into a spreadsheet. The old vendor built a mobile app, but we stopped using it. Please don’t include a replacement app in your quote.
+
+For the pilot we need a website where a coordinator can search by district, see which kits are free for a range of dates, and place a 48-hour hold. A hold isn’t a confirmed booking. Only the district lead can approve one. If two people ask for the last recorder at the same time, only one of them should get it.
+
+We originally asked for online payments. Yesterday the director wrote, “Drop payments for the pilot. Deposits stay at the front desk.” She does still want a downloadable receipt for each deposit. The sample receipt has a QR code on it. That’s just how our old printer worked.
+
+Our accessibility volunteer wants people to request a kit without creating an account. The operations lead says every borrower must log in before requesting anything. Neither of them is available this week. Could you show us the implications of each approach?
+
+We’ll supply the equipment list and photos. The spreadsheet has about 600 rows, including retired kits and duplicates. We assumed someone would clean that up before import. Our designer is handling the posters for the district offices. Could you give her a link to put on them?
+
+We paid the old vendor ₹42,000 last year. Our current development budget is ₹1,80,000 including tax. The board might release another ₹30,000 if the pilot expands to all six districts. Our SMS provider charges ₹0.22 per message. Email reminders are required for launch. SMS can wait until phase two, budget permitting.
+
+Our planning call is on 7 January 2028. The first training session is booked for 18 February 2028, so we need something staff can practise on a week earlier. The grant paperwork lists 04/05/2028 as the public launch. I’ve seen both date formats in that paperwork.
+
+For sign-off, we’ll run a test with two coordinators trying to reserve the same kit. We also need to demonstrate that cancelled holds release stock immediately. A quick export for the funder would be nice, assuming it doesn’t delay anything. They haven't sent us their reporting format yet.
+
+Please send a cost breakdown by next Wednesday. Can you include a little help after launch and the same revision arrangement we had last time?
+
+Thanks,
+Nisha

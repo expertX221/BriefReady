@@ -1,13 +1,15 @@
 {
   "name": "briefready",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "description": "Browser-based project brief review with exact-source evidence and interactive clarification",
   "scripts": {
-    "test": "node test.mjs && node gate.mjs && node context.mjs && node release-test.mjs && node aero-test.mjs && node evaluate.mjs",
+    "test": "node tests/test.mjs && node tests/gate.mjs && node tests/context.mjs && node tests/release-test.mjs && node tests/aero-test.mjs && node tests/evaluate.mjs",
     "build": "node build.mjs",
-    "qa": "node qa.cjs",
-    "evaluate": "node evaluate.mjs",
-    "typecheck": "tsc --strict --noEmit --allowImportingTsExtensions --target es2022 --module esnext --moduleResolution bundler --jsx react --skipLibCheck app.tsx global.d.ts model-worker.ts"
+    "test:access": "node build.mjs --hosted && node tests/access.cjs",
+    "test:prepare": "node tests/prepare.mjs",
+    "qa": "node tests/qa.cjs",
+    "evaluate": "node tests/evaluate.mjs",
+    "typecheck": "tsc --strict --noEmit --allowImportingTsExtensions --target es2022 --module esnext --moduleResolution bundler --jsx react --skipLibCheck src/bootstrap.tsx src/global.d.ts src/model-worker.ts"
   },
   "keywords": [],
   "author": "",

@@ -1,0 +1,84 @@
+[
+  [
+    "Butter & Bloom",
+    "Hi Sai,\n\nWe're opening a second bakery in Bengaluru and need an online store for Butter & Bloom. We want a modern website that feels premium but is easy to use on a phone.\n\nFor launch, please include product search, filters, a shopping cart, checkout and Razorpay payments. Customers should be able to choose a pickup slot and add a handwritten gift note. We need an admin dashboard to manage inventory. No mobile app. Maybe add a loyalty programme and a chatbot later.\n\nOur operations lead says login is required for repeat orders. The store manager just wrote: “No login. Let everyone check out as a guest.”\n\nOur team will provide the product descriptions and photos. The photographer might not finish until the week before opening.\n\nThe approved budget is ₹1,20,000. Finance emailed today saying the maximum budget is ₹95,000. Hosting and support should ideally be included.\n\nKickoff is 5 February 2027. Meeting on 12 February 2027. Internal testing by 20 March 2027. Launch by 03/04/2027. Please confirm whether that works before we print the flyers.\n\nWe want the site to load in under 2 seconds. Please include unlimited minor revisions and free maintenance after launch. Use the same refund terms as discussed.\n\nCould you send a proposal by Friday?\n\nThanks,\nMira",
+    [
+      "Deadline:03/04/2027:Unclear",
+      "Scope:pickup slot:Confirmed",
+      "Scope:handwritten gift note:Confirmed",
+      "Meeting:12 February 2027:Confirmed",
+      "Budget:₹95,000:Conflict",
+      "Scope:login:Conflict"
+    ],
+    [
+      "flyers",
+      "today",
+      "mobile app",
+      "chatbot"
+    ]
+  ],
+  [
+    "Harbour clinic",
+    "Build a website with a booking form. Our agency will print the brochures before opening. We spoke today. Start 4 March 2027, meeting 8 March 2027, launch 15 April 2027. Budget ₹80,000. No login.",
+    [
+      "Deadline:15 April 2027:Confirmed",
+      "Meeting:8 March 2027:Confirmed",
+      "Start:4 March 2027:Confirmed"
+    ],
+    [
+      "brochures",
+      "login",
+      "today"
+    ]
+  ],
+  [
+    "Northline design",
+    "Please design two flyers and a logo. We will print the flyers. We emailed today. Delivery by 06/07/2027. Maybe include a brochure. Budget ₹40,000.",
+    [
+      "Deliverable:flyers:Confirmed",
+      "Deadline:06/07/2027:Unclear"
+    ],
+    [
+      "today",
+      "brochure"
+    ]
+  ],
+  [
+    "Atlas events",
+    "Our printer will distribute the posters. Create a landing page with registration forms and search. Finance replied today. Meeting on 5 May 2027. Please send a proposal by Friday.",
+    [
+      "Deadline::Missing",
+      "Proposal:Friday:Unclear",
+      "Deliverable:landing page:Confirmed"
+    ],
+    [
+      "posters",
+      "today"
+    ]
+  ],
+  [
+    "River Bank",
+    "Build a mobile app with login and notifications. Our team will provide the logo. Testing by 20 March 2027. Launch by 5 April 2027. Launch by 15 April 2027. Budget ₹80,000. Budget ₹90,000.",
+    [
+      "Deadline:5 April 2027:Conflict",
+      "Deadline:15 April 2027:Conflict",
+      "Budget:₹80,000:Conflict"
+    ],
+    [
+      "logo"
+    ]
+  ],
+  [
+    "Kite studio",
+    "We need a video with captions. Our team will send the photos tomorrow. We spoke on 8 February 2027. Delivery by 20 March 2027. Maybe add a voiceover.",
+    [
+      "Deliverable:video:Confirmed",
+      "Deadline:20 March 2027:Confirmed",
+      "Scope:captions:Confirmed"
+    ],
+    [
+      "voiceover",
+      "8 February 2027"
+    ]
+  ]
+]

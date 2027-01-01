@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite this software if you use it in your research."
 title: "BriefReady"
-version: "4.0.0"
+version: "5.0.0"
 type: software
 license: MIT
 authors:

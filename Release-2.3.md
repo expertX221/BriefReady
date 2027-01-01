@@ -1,9 +1,0 @@
-# BriefReady 2.3 | Local profiles and live review
-
-Open BriefReady-2.3.html in Chrome. Choose New request and append a plain text file or paste messages. The preview updates after a short typing pause. Select Analyse request to commit the new review and save the old one in tab history. Review exact quotes, contextual uncertainty and missing decisions before sending anything to a client.
-
-Sign in → Sign up creates an optional local password-protected profile. Use a unique passphrase of at least 12 characters. No email or cloud database is involved. Choose My briefs → Preview current brief to see the exact snapshot before saving. Search saved snapshots by name or text. Delete single snapshots or delete the profile. Opening a saved snapshot displays an archived document, not an editable project. Use History → Save project for an editable local backup, which includes the original request in plain text.
-
-Local storage contains the profile name and password-derived AES-GCM encrypted snapshots. The password is not saved. Saved documents can include original quotes. There is no recovery service. Losing the password, clearing browser storage, switching browser profiles or moving the HTML may make local snapshots unavailable. Other tabs, downloads and clipboard copies are independent. Clear everything clears the active review and signs out. Use Delete local profile to remove saved snapshots. Local profiles are a prototype, not cross-device authentication or a security audit.
-
-The core engine now handles more wording for scope cuts, deferred requests, prior assets, supplier responsibilities and prior costs. It may still miss unfamiliar language or misunderstand context. The live preview uses the same rules as the full review. For development, run the documented 2.2 checks plus node uncertainty.mjs and node profiles.cjs. The separate blind request is not part of the test suite.

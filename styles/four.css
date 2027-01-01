@@ -1,0 +1,96 @@
+.app.night .brbar>button:nth-child(n){background:#102f3d!important;color:#fff!important;transition:none!important;filter:none!important;opacity:1!important}
+.app.night .brbar>button:nth-child(n):hover,.app.night .brbar>button.brnext{background:#075348!important}
+.hubLaunch{width:94%;max-width:1300px;margin:14px auto 0;padding:8px;border:1px solid var(--line);border-left:4px solid var(--brAccent);border-radius:16px;background:var(--card)}
+.hubLaunch button,.hub4 button{cursor:pointer;min-height:38px;border:1px solid var(--line,#749493);border-radius:10px;font:600 14px/1.35 DM,system-ui;padding:9px 13px;color:var(--text,#133f3d);background:var(--card,#fff);transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease,color .16s ease,border-color .16s ease}
+.mast .login4,.login4{cursor:pointer;min-height:40px;border:1px solid rgba(94,234,212,.55)!important;border-radius:999px!important;font:600 14px/1.2 DM,system-ui!important;padding:9px 18px!important;color:#ffffff!important;background:linear-gradient(135deg,#0d9488 0%,#0284c7 100%)!important;box-shadow:0 6px 18px rgba(13,148,136,.32);display:inline-flex;align-items:center;gap:7px;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.mast .login4:hover,.login4:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(2,132,199,.42);filter:brightness(1.08)}
+.mast .login4:active,.login4:active{transform:translateY(0) scale(.98)}
+.mast .login4:focus-visible,.login4:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #2dd4bf;outline-offset:2px}
+.hubLaunch button.hubPrimary,.hub4 button.primary,.hub4 button[aria-pressed=true],.hub4 button:hover,.hubLaunch button:hover{color:#fff;background:#075d53}
+.hub4{width:min(1120px,96vw);height:min(860px,92dvh);max-width:96vw;max-height:96dvh;background:var(--bg,#fafafa);color:var(--text,#153434);padding:clamp(14px,2.6vw,36px);border-radius:24px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-top:5px solid var(--brAccent);overflow-wrap:anywhere}
+.hub4[open]{display:block;animation:rise4 .25s ease-out}
+.hub4::backdrop{background:#031c25ac;backdrop-filter:blur(8px)}
+.hub4 h2,.hub4 h3{margin:22px 0 12px;letter-spacing:-.025em}
+.hub4 p{margin:12px 0;line-height:1.55}
+.hub4 button:not(.react-flow__controls-button){margin:3px 4px 3px 0}
+.hub4 label{display:block;font-size:14px;font-weight:600;margin:14px 0}
+.hub4 input:not([type=checkbox]),.hub4 textarea,.hub4 select{display:block;width:100%;min-width:0;margin:7px 0;min-height:44px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.hub4 input[type=checkbox]{width:auto;min-height:auto}
+.hub4 .cloud4 form{max-width:480px;margin:20px auto}
+.hub4 button:disabled{opacity:.54;cursor:default}
+.hub4 .brControls{gap:4px}
+.hub4 .brControls button{font-size:13px}
+.hub4 details{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:14px}
+.hub4 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);padding:20px;border-radius:14px;font:16px/1.7 DM,system-ui}
+.hub4 .slide4{font-size:clamp(20px,2.5vw,36px)}
+.top4{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);margin-bottom:16px}
+.top4 strong{font-size:19px}
+.grid4,.lanes4{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.lanes4{grid-template-columns:repeat(5,minmax(0,1fr))}
+.lanes4>section,.panel4{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:10px 0;min-width:0}
+.lanes4>section{background:#7591a216;border-top:3px solid var(--brAccent)}
+.lanes4 .panel4{padding:10px;cursor:grab}
+.lanes4 progress{width:100%;accent-color:var(--brAccent)}
+.graph4{height:clamp(320px,54vh,650px);background:#eaf5f5;border-radius:16px;overflow:hidden}
+.hub4 .react-flow__controls-button{color:#153434;background:white;border:1px solid #b9cbd0;min-height:30px;min-width:30px;padding:6px}
+.hub4 .react-flow__handle{width:12px;height:12px}
+.hub4 .react-flow__node{min-height:60px}
+@keyframes rise4{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:940px){.lanes4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.lanes4{grid-template-columns:1fr}.hubLaunch{display:grid;grid-template-columns:1fr 1fr}.hubLaunch button{font-size:12px;padding:7px 4px}.hub4 .brControls button{padding:8px 6px;font-size:12px}.mast .login4{display:none}}
+@media(prefers-reduced-motion:reduce){.hub4[open]{animation:none}}
+.app:not(.night) .brbar button:not(.brnext){color:#11393b!important;background:#f1f8fa!important;transition:none!important;opacity:1!important;filter:none!important}
+.app:not(.night) .brbar button:hover,.app:not(.night) .brbar button.brnext{color:white!important;background:#075348!important;transition:none!important}
+.br5-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:linear-gradient(135deg,rgba(13,148,136,.16),rgba(2,132,199,.14));border:1px solid rgba(13,148,136,.32);font-size:.85rem;font-weight:600;color:var(--text,#0f172a);white-space:nowrap;transition:transform .15s ease,box-shadow .15s ease}
+.br5-chip:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(13,148,136,.18)}
+.br5-avatar{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;font-size:.75rem;font-weight:700}
+.br5-topbtn{cursor:pointer;border:1px solid var(--line,#cbd5e1);background:transparent;color:inherit;border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0;transition:background .15s ease,color .15s ease,transform .15s ease}
+@media(max-width:1040px){.top{flex-wrap:wrap;gap:8px;height:auto!important;min-height:56px;padding-top:8px;padding-bottom:8px}.top .tools{flex-wrap:wrap;gap:6px;justify-content:flex-end}}
+.br5-topbtn:hover{background:#0d9488;color:#fff;border-color:#0d9488;transform:translateY(-1px)}
+.br5-topbtn.danger:hover{background:#dc2626;border-color:#dc2626}
+
+.checking5,.dialog5,#faqs{background:#0c2328;color:#f0faf8;font:500 15px/1.55 Inter,system-ui}
+.checking5{display:grid;place-items:center;min-height:100dvh}
+.dialog5,#faqs{padding:clamp(18px,4vw,34px);border:1px solid #34565c;border-radius:22px}
+.dialog5{width:min(435px,94vw);margin:auto;max-height:92dvh;box-shadow:0 32px 96px #00151877}
+.dialog5::backdrop{background:#031116b8;backdrop-filter:blur(8px)}
+.dialog5 small,.dialog5 a{color:#79f2d5}
+.dialog5 h2,#faqs h2{font:700 clamp(23px,3vw,30px)/1.2 Inter,system-ui;letter-spacing:-.035em;margin:10px 30px 22px 0;color:inherit}
+.dialog5 button,.dialog5 input,#faqs input{width:100%;min-height:42px;padding:10px 14px;margin:5px 0;border-radius:11px;color:#f2fbfa;background:#15353a;border:1px solid #507279;font:inherit}
+.dialog5 label{display:block;margin-top:12px}
+.dialog5 button:hover,#faqs summary:hover{color:#81f3da;cursor:pointer}
+.dialog5 button.primary5{background:#74efd2;color:#062a28;font-weight:700}
+.dialog5 button.primary5:hover{background:#afffea}
+.dialog5 button.x5{float:right;width:42px;margin:0;padding:0;font-size:24px}
+.dialog5 #faqs{padding:0;border:0}
+#faqs{max-width:1024px;margin:32px auto}
+#faqs details{border-top:1px solid #39575d;margin-top:12px;padding-top:12px}
+#faqs p,.dialog5 p{color:#c8dedf;line-height:1.6;overflow-wrap:anywhere}
+#faqs summary{cursor:pointer;font-weight:650}
+#faqs input::placeholder{color:#aec8ca}
+.app .tools{flex-wrap:wrap}
+.br5-chip span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100px}
+@media(max-width:900px){.br5-chip span:nth-child(2){display:none}.mast .login4{display:inline-flex!important}}
+
+
+.app header{height:auto!important;min-height:64px;padding-block:9px!important}
+.app header .tools{height:auto!important;gap:6px;max-width:100%;justify-content:flex-end}
+.app header button.br5-chip{min-width:34px;padding:4px 6px}
+.app .br5-chip .br5-avatar{display:inline-grid!important;place-items:center;min-width:24px;min-height:24px}
+.app .tools .br5-topbtn{min-height:34px;padding-inline:9px}
+.mast .login4{background:#0a665f!important;white-space:nowrap}
+@media(max-width:600px){
+ .premiere .mast .entry{display:none!important}
+ .premiere .mast .login4{margin-left:auto!important;padding:8px 15px!important}
+ .premiere .mast{height:62px!important}
+ .premiere .bill{padding-top:25px}
+ .app header .tools{display:grid!important;grid-template-columns:repeat(5, minmax(0,1fr));flex:1;gap:4px}
+ .app header .tools>button{width:100%;min-width:0;justify-content:center;margin:0!important;padding:4px!important}
+ .app header .tools>.br5-topbtn.danger{grid-column:span 2}
+ .app header{gap:4px;align-items:center}
+}
+
+
+.accountHint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media(max-width:600px){.premiere .mast[data-member=true] .entry{display:inline-flex!important;margin-left:auto;padding:10px!important;white-space:nowrap}.premiere .mast[data-member=true] .login4,.premiere .mast[data-member=true] .frontBrand small{display:none!important}}

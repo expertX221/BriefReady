@@ -1,0 +1,26 @@
+const assert=require("node:assert/strict")
+const {chromium}=require("playwright-core")
+const {pathToFileURL}=require("node:url")
+const path=require("node:path")
+;(async()=>{
+ const browser=await chromium.launch({channel:"chrome"})
+ try {
+  const p=await browser.newPage({viewport:{width:390,height:840},reducedMotion:"reduce"})
+  const issues=[]
+  p.on("pageerror",e=>issues.push(e.message))
+  p.on("request",r=>{if(/^https?:/.test(r.url()))issues.push("unexpected network request")})
+  await p.addInitScript(()=>sessionStorage.setItem("br.tour.24","done"))
+  await p.goto(pathToFileURL(path.resolve(process.argv[2]||"qa-results/workspace.html")).href+"#empty")
+  await p.fill(".input","Build a website. Budget INR 50000. Launch by 12 March 2030.")
+  await p.getByRole("button",{name:"Analyse request",exact:true}).click()
+  await p.getByRole("button",{name:"Cloud workspace"}).click()
+  const link=p.getByRole("link",{name:/Open online workspace/})
+  assert.equal(await link.getAttribute("href"),"https://briefready-wcu5.onrender.com/?account=1")
+  await p.getByRole("button",{name:"Live notes",exact:true}).click()
+  assert.equal(await link.getAttribute("href"),"https://briefready-wcu5.onrender.com/?notes=1")
+  await p.keyboard.press("Escape")
+  await p.waitForSelector(".dashboard")
+  assert.deepEqual(issues,[])
+  console.log("Offline review, local privacy and hosted handoff passed")
+ } finally {await browser.close()}
+})().catch(e=>{ console.error(e.message.slice(0,450));process.exitCode=1 })

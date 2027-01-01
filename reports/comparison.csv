@@ -1,0 +1,10 @@
+Case,Condition,Confirmed facts,Failed source checks,Rejected proposals,Displayed proposals,Assistant citations,Unsupported assistant citations
+1,Rules only,1,0,0,0,0,0
+1,Rules plus proposals,1,0,1,0,0,0
+1,Rules plus assistant,1,0,0,0,1,0
+2,Rules only,1,0,0,0,0,0
+2,Rules plus proposals,1,0,2,0,0,0
+2,Rules plus assistant,1,0,0,0,1,0
+3,Rules only,1,0,0,0,0,0
+3,Rules plus proposals,1,0,1,0,0,0
+3,Rules plus assistant,1,0,0,0,1,0

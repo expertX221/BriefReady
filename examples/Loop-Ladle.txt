@@ -1,0 +1,16 @@
+Hi Sai,
+
+We're opening a second refill shop in Pune and need an online store for our brand, Loop & Ladle. Customers must be able to search 180 products, filter by allergen, choose a pickup slot and pay through Razorpay. Guest checkout is mandatory. No login required. Our operations lead says login is required for every order so staff can track jar deposits. Can you help us settle that?
+
+Our team will provide the copy and photos. We'll send a spreadsheet of products, but about 40 rows have duplicate SKUs. We assumed someone would clean that up before import. Please keep the design modern and premium.
+
+Kickoff is on 12 January 2028. Our first stock review is booked for 03/04/2028. Launch by 15 April 2028. The campaign manager insists we must launch by 28 March 2028. Please send your proposal by next Friday.
+
+Budget is ₹1,80,000. Finance has approved a maximum budget of ₹1,45,000. The photographer's ₹12,000 invoice is separate. We haven't decided whether the payment gateway fees are included.
+
+Maybe add a loyalty dashboard later if the pilot works. We don't need a mobile app. One more small thing — could you also sync stock with both shops in real time and migrate five years of orders? We'd love unlimited revisions and free maintenance for six months.
+
+We'll approve checkout when a test payment creates exactly one order and a failed payment leaves inventory unchanged. Who handles refunds is still up in the air.
+
+Thanks,
+Meera
